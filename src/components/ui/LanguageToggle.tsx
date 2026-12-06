@@ -18,7 +18,7 @@ export function LanguageToggle(): React.JSX.Element {
       onClick={() => setLanguage(next)}
       lang={next}
       aria-label={t.common.language.ariaLabel}
-      className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-2)] transition-colors"
+      className="min-h-11 rounded-xl border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-2)] transition-colors"
     >
       {t.common.language.switchLabel}
     </button>

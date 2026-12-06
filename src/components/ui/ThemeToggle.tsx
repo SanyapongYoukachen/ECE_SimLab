@@ -17,7 +17,7 @@ export function ThemeToggle(): React.JSX.Element {
     <button
       type="button"
       onClick={cycle}
-      className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-2)] transition-colors"
+      className="min-h-11 rounded-xl border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-2)] transition-colors"
       aria-label={`${label}. ${t.cycleHint}`}
     >
       {label}

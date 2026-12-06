@@ -1,13 +1,14 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogCard } from '@/lib/og/card';
+import { SEO, SITE_NAME } from '@/lib/seo';
 
-export const alt = "DC circuits: Ohm's law & voltage divider — ECE Labsim";
+export const alt = `${SEO.circuits.title} — ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image(): ReturnType<typeof ogCard> {
   return ogCard({
-    kicker: 'ECE Labsim · Module 4',
-    title: "DC circuits: Ohm's law & voltage divider",
-    subtitle: 'Drag V and R; the schematic, I-V graph and power respond together.',
+    kicker: SITE_NAME,
+    title: SEO.circuits.title,
+    subtitle: SEO.circuits.description,
   });
 }

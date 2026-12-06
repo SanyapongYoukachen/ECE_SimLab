@@ -19,9 +19,9 @@ export function TopicHub({ topics }: { readonly topics: readonly Topic[] }): Rea
           <li key={t.slug}>
             <Link
               href={topicPath(t)}
-              className="group flex h-full flex-col gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]"
+              className="topic-card group flex h-full flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]"
             >
-              <span className="font-mono text-xs text-[var(--foreground)]/50">{i + 1}</span>
+              <span className="topic-number">{i + 1}</span>
               {LANGS.map((lang) => (
                 <span key={lang} lang={lang} data-l={lang} className="flex flex-col gap-1">
                   <span className="text-base font-medium text-[var(--foreground)] group-hover:text-[var(--accent)]">

@@ -1,15 +1,11 @@
 import type { Metadata } from 'next';
+import { verificationMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { LanguageToggle, ThemeToggle } from '@/components/ui';
 import { Localized } from '@/lib/i18n';
 import VerifyForm from '@/components/verify/VerifyFormClient';
 
-export const metadata: Metadata = {
-  title: 'Verify an attempt code',
-  description: 'Check that a check-your-understanding result and its screenshot are genuine.',
-  robots: { index: false, follow: false },
-  alternates: { canonical: '/verify' },
-};
+export const metadata: Metadata = verificationMetadata();
 
 export default function VerifyPage(): React.JSX.Element {
   return (

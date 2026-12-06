@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { OG_CONTENT_TYPE, OG_SIZE, ogCard } from '@/lib/og/card';
 import { findTopic } from '@/lib/topics';
 
@@ -11,9 +12,10 @@ export default async function Image({
   readonly params: Promise<{ topic: string }>;
 }): Promise<ReturnType<typeof ogCard>> {
   const topic = findTopic('circuits', (await params).topic);
+  if (!topic) notFound();
   return ogCard({
     kicker: 'ECE Labsim · DC circuits',
-    title: topic?.text.en.h1 ?? 'DC circuits',
-    subtitle: topic?.text.en.card ?? '',
+    title: topic.seo.title,
+    subtitle: topic.seo.description,
   });
 }

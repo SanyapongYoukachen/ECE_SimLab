@@ -18,6 +18,52 @@ test.describe('landing page', () => {
     await page.getByRole('link', { name: 'Convolution', exact: true }).click();
     await expect(page).toHaveURL(/\/convolution/);
   });
+
+  test('filters and searches the lab library, with a way to clear empty results', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const library = page.getByRole('navigation', { name: 'Explore labs' });
+    await expect(library.getByRole('link')).toHaveCount(7);
+    await page.getByRole('button', { name: 'Signals & systems', exact: true }).click();
+    await expect(library.getByRole('link')).toHaveCount(2);
+    await expect(library.getByRole('link', { name: 'Convolution', exact: true })).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Search labs…' }).fill('Fourier');
+    await expect(library.getByRole('link')).toHaveCount(1);
+    await page.getByRole('searchbox').fill('not-a-lab');
+    await expect(page.getByRole('heading', { name: 'No labs found' })).toBeVisible();
+    await page.getByRole('button', { name: 'Show all labs' }).click();
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+    await expect(page.getByRole('button', { name: 'All labs', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(library.getByRole('link')).toHaveCount(7);
+  });
+
+  test('offers a working first experiment and fits the viewport', async ({ page }) => {
+    await page.goto('/');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+    await page.getByRole('link', { name: 'Start with the basics' }).click();
+    await expect(page).toHaveURL(/\/circuits\/ohms-law/);
+    await expect(page.getByRole('slider', { name: 'Source voltage V' })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+  });
+
+  test('localizes the library filters and search in Thai', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Switch language to Thai' }).click();
+    await page.getByRole('button', { name: 'วงจรไฟฟ้า', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'ค้นหาห้องทดลอง…' }).fill('กระแสตรง');
+    await expect(
+      page.getByRole('navigation', { name: 'สำรวจห้องทดลอง' }).getByRole('link')
+    ).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'วงจรไฟฟ้ากระแสตรง', exact: true })).toBeVisible();
+  });
 });
 
 test.describe('search engine surface', () => {

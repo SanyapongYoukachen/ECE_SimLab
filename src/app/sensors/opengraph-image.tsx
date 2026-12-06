@@ -1,13 +1,14 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogCard } from '@/lib/og/card';
+import { SEO, SITE_NAME } from '@/lib/seo';
 
-export const alt = 'How sensors work: LDR and thermistor, from physics to signal — ECE Labsim';
+export const alt = `${SEO.sensors.title} — ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image(): ReturnType<typeof ogCard> {
   return ogCard({
-    kicker: 'ECE Labsim · Module 5',
-    title: 'Sensors: from physics to signal',
-    subtitle: 'Photons and heat free electrons; a divider and an ADC turn that into a measurement.',
+    kicker: SITE_NAME,
+    title: SEO.sensors.title,
+    subtitle: SEO.sensors.description,
   });
 }

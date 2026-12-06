@@ -104,7 +104,7 @@ export function ModuleTabs({
         ref={tablistRef}
         role="tablist"
         aria-label={t.tabsLabel}
-        className="flex scroll-mt-4 gap-1 border-b border-[var(--border)]"
+        className="lesson-tabs flex scroll-mt-4 gap-2"
       >
         {VIEWS.map((v, index) => {
           const selected = v === view;
@@ -121,10 +121,10 @@ export function ModuleTabs({
               onClick={() => select(v, true)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={
-                '-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm transition-colors ' +
+                'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm transition-colors ' +
                 (selected
-                  ? 'border-[var(--accent)] font-medium text-[var(--foreground)]'
-                  : 'border-transparent text-[var(--foreground)]/65 hover:text-[var(--foreground)]')
+                  ? 'bg-[var(--accent)] font-medium text-[var(--accent-contrast)] shadow-sm'
+                  : 'text-[var(--foreground)]/70 hover:bg-[var(--surface)] hover:text-[var(--foreground)]')
               }
             >
               {labels[v]}
