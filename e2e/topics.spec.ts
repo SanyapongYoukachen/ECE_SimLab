@@ -53,7 +53,10 @@ test.describe('topic pages', () => {
     test(`${path}: canonical, breadcrumb and FAQ data in the server HTML`, async ({ request }) => {
       const html = await (await request.get(path)).text();
       expect(html).toMatch(new RegExp(`rel="canonical" href="[^"]*${path}"`));
-      expect(html).toContain('"@type":["LearningResource","WebApplication"]');
+      // Hubs listing topic pages are collections; single-lab modules are apps.
+      expect(html).toMatch(
+        /"@type":\["CollectionPage","LearningResource"\]|"@type":\["LearningResource","WebApplication"\]/
+      );
       expect(html).toContain('"@type":"BreadcrumbList"');
       expect(html).toContain('"@type":"FAQPage"');
       expect(html).toMatch(/<meta property="og:image"/);

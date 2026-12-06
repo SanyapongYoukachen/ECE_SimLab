@@ -26,12 +26,12 @@ export function Slider({
   const inputId = id ?? `slider-${label.replace(/\s+/g, '-').toLowerCase()}`;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
         <label htmlFor={inputId} className="text-sm text-[var(--foreground)]">
           {label}
         </label>
-        <span className="font-mono tabular-nums text-sm text-[var(--foreground)]/80">
+        <span className="rounded-md bg-[var(--surface-2)] px-2 py-0.5 font-mono tabular-nums text-sm text-[var(--foreground)]">
           {displayValue}
         </span>
       </div>
@@ -43,7 +43,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-[var(--plot-active)]"
+        className="min-h-7 w-full cursor-pointer accent-[var(--plot-active)]"
       />
     </div>
   );

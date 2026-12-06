@@ -20,7 +20,7 @@ export function PracticeModeToggle(): React.JSX.Element {
       aria-pressed={practiceMode}
       title={t.title}
       className={
-        'rounded-md border px-3 py-1.5 text-sm transition-colors ' +
+        'min-h-11 rounded-xl border px-3 py-1.5 text-sm transition-colors ' +
         (practiceMode
           ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--foreground)]'
           : 'border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface-2)]')

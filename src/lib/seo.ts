@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { topicPath, type Topic } from '@/lib/topics';
+import { TOPICS, topicPath, type Topic, type TopicModule } from '@/lib/topics';
 import { MESSAGES } from '@/lib/i18n/messages';
 
 /**
@@ -44,9 +44,9 @@ interface PageSeo {
 export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   home: {
     path: '/',
-    title: 'ECE Labsim — Interactive Circuit Simulator & Signal Graphs',
+    title: 'Free Circuit & Signal Simulators | ECE Labsim',
     description:
-      'Free circuit simulator and signal graphs for engineering students: convolution, Fourier, AC and DC circuits, sensors, Wheatstone bridge, electronics and actuators.',
+      'Learn electrical engineering with 8 free interactive labs. Explore circuits, signals, sensors, electronics and actuators, with quizzes in English and Thai.',
     keywords: [
       'circuit simulator',
       'online circuit simulator',
@@ -75,9 +75,9 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
   convolution: {
     path: '/convolution',
-    title: 'Convolution Visualizer — Flip, Slide, Multiply, Sum',
+    title: 'Convolution Visualizer: Step-by-Step Simulation',
     description:
-      'Interactive discrete convolution: watch the kernel flip and slide across the signal step by step, with y[n] = Σ x[k]·h[n−k] computed live on the graph.',
+      'Understand discrete convolution by editing signals and watching a kernel flip and slide. See each calculation live, then test your understanding with a short quiz.',
     keywords: [
       'convolution visualizer',
       'discrete convolution',
@@ -94,7 +94,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
     path: '/fourier',
     title: 'Fourier Transform & FFT Spectrum Explorer',
     description:
-      'Graph a signal in time and its FFT magnitude spectrum side by side. Explore spectral leakage, FFT bins and window functions (Hann, Hamming, Blackman), and hear the tones.',
+      'Explore the Fourier transform with linked waveforms and FFT spectra. Hear signals, compare window functions and discover spectral leakage in a free interactive lab.',
     keywords: [
       'Fourier transform',
       'FFT',
@@ -114,9 +114,9 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
   ac: {
     path: '/ac',
-    title: 'AC Circuit Simulator: Generator, RMS, Power Factor, 3-Phase',
+    title: 'AC Circuit Labs: Generators, RMS & Three Phase',
     description:
-      'Interactive AC circuits: a generator making a sine wave, RMS and phasors, R, L and C loads with leading and lagging current, power factor, and three-phase star and delta.',
+      'Learn AC circuits with free interactive labs on generators, RMS voltage, phasors, power factor and three-phase supply. Explore worked examples and check your skills.',
     keywords: [
       'AC circuit simulator',
       'AC generator simulation',
@@ -144,9 +144,9 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
   circuits: {
     path: '/circuits',
-    title: 'DC Circuit Simulator — Thévenin, Norton, Mesh & Nodal',
+    title: 'DC Circuit Labs: Ohm’s Law & Circuit Analysis',
     description:
-      "Interactive DC circuit analysis: Ohm's law, series-parallel and dividers, Thévenin and Norton equivalents, maximum power transfer, and mesh and nodal analysis.",
+      'Learn DC circuit analysis with interactive labs on Ohm’s law, resistor networks, voltage dividers, Thévenin equivalents and mesh analysis, with worked examples.',
     keywords: [
       'DC circuit simulator',
       "Ohm's law",
@@ -175,9 +175,9 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
   sensors: {
     path: '/sensors',
-    title: 'How Sensors Work — LDR & Thermistor Simulator',
+    title: 'LDR & Thermistor Simulator: How Sensors Work',
     description:
-      'See a sensor as a physical measurement: photons and heat free electrons in an LDR and an NTC thermistor, then a voltage divider and a 10-bit ADC turn that into a number.',
+      'Discover how light and temperature become electrical signals. Explore LDRs, NTC thermistors, voltage dividers and ADC readings in a free interactive sensor lab.',
     keywords: [
       'sensor simulator',
       'how sensors work',
@@ -203,9 +203,9 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
   simulator: {
     path: '/simulator',
-    title: 'Wheatstone Bridge Simulator — Sensors & Strain Gauges',
+    title: 'Wheatstone Bridge Simulator & Sensor Lab',
     description:
-      'Animated Wheatstone bridge circuit simulator with current flow, galvanometer and Vo; quarter, half and full bridges with LDR, thermistor, RTD and strain gauge sensors.',
+      'Balance a Wheatstone bridge and watch current flow. Compare quarter, half and full bridges with light, temperature and strain sensors in a free interactive lab.',
     keywords: [
       'Wheatstone bridge simulator',
       'circuit simulator',
@@ -222,9 +222,9 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
   electronics: {
     path: '/electronics',
-    title: 'Electronics Simulator — P-N Junction, Diode, BJT, Amplifier',
+    title: 'Electronics Labs: Diodes, BJTs & Amplifiers',
     description:
-      'Interactive electronics: the P-N junction and depletion region, diode I-V curves and LEDs, BJT regions, and a common-emitter amplifier with gain and clipping.',
+      'Learn electronics through interactive P-N junction, diode, BJT transistor and amplifier labs. Explore device behavior, worked examples and quizzes at your own pace.',
     keywords: [
       'electronics simulator',
       'semiconductor simulation',
@@ -266,29 +266,64 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
   },
 };
 
-/** Page metadata: title, description, canonical URL and social previews. */
-export function pageMetadata(page: SeoPage): Metadata {
-  const seo = SEO[page];
+export const VERIFY_SEO = {
+  path: '/verify',
+  title: 'Verify a Student Quiz Attempt',
+  description:
+    'Check an ECE Labsim quiz attempt code against a student’s name, score and completion time. A browser-based tool for reviewing learning results.',
+};
+
+/** One source for canonical URLs, search snippets and both social platforms. */
+function searchMetadata(
+  seo: Pick<PageSeo, 'path' | 'title' | 'description'> & { readonly keywords?: readonly string[] },
+  { home = false, index = true }: { home?: boolean; index?: boolean } = {}
+): Metadata {
+  const canonical = `${SITE_URL}${seo.path === '/' ? '' : seo.path}`;
+  const title = home ? seo.title : `${seo.title} | ${SITE_NAME}`;
+  const image = {
+    url: `${seo.path === '/' ? '' : seo.path}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    alt: title,
+  };
   return {
-    title: page === 'home' ? { absolute: seo.title } : seo.title,
+    title: { absolute: title },
     description: seo.description,
-    keywords: [...seo.keywords],
-    alternates: { canonical: seo.path },
+    keywords: [...(seo.keywords ?? [])],
+    alternates: { canonical },
+    robots: {
+      index,
+      follow: index,
+      ...(index
+        ? { googleBot: { index: true, follow: true, 'max-image-preview': 'large' as const } }
+        : {}),
+    },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      url: seo.path,
-      title: seo.title,
+      url: canonical,
+      title,
       description: seo.description,
       locale: 'en_US',
       alternateLocale: ['th_TH'],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
-      title: seo.title,
+      title,
       description: seo.description,
+      images: [image],
     },
   };
+}
+
+export function pageMetadata(page: SeoPage): Metadata {
+  return searchMetadata(SEO[page], { home: page === 'home' });
+}
+
+/** Utility page; keep student-result verification out of search results. */
+export function verificationMetadata(): Metadata {
+  return searchMetadata(VERIFY_SEO, { index: false });
 }
 
 /**
@@ -300,30 +335,61 @@ export function pageMetadata(page: SeoPage): Metadata {
 export function moduleJsonLd(page: Exclude<SeoPage, 'home'>): Record<string, unknown>[] {
   const seo = SEO[page];
   const url = `${SITE_URL}${seo.path}`;
+  const topics = Object.hasOwn(TOPICS, page) ? TOPICS[page as TopicModule] : undefined;
   return [
     {
       '@context': 'https://schema.org',
-      '@type': ['LearningResource', 'WebApplication'],
+      '@type': topics
+        ? ['CollectionPage', 'LearningResource']
+        : ['LearningResource', 'WebApplication'],
+      '@id': `${url}#resource`,
       name: seo.title,
       description: seo.description,
       url,
       inLanguage: ['en', 'th'],
       isAccessibleForFree: true,
-      learningResourceType: 'Interactive simulation',
+      learningResourceType: topics ? 'Interactive lab collection' : 'Interactive simulation',
       educationalLevel: 'Undergraduate',
       audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
       teaches: [...seo.teaches],
       keywords: seo.keywords.join(', '),
-      applicationCategory: 'EducationalApplication',
-      operatingSystem: 'Any (runs in a web browser)',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+      ...(topics
+        ? {
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: topics.length,
+              itemListElement: topics.map((topic, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: topic.text.en.nav,
+                url: `${SITE_URL}${topicPath(topic)}`,
+              })),
+            },
+          }
+        : {
+            applicationCategory: 'EducationalApplication',
+            operatingSystem: 'Any (runs in a web browser)',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          }),
+      image: `${url}/opengraph-image`,
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': url,
+        breadcrumb: { '@id': `${url}#breadcrumbs` },
+      },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumbs`,
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE_URL },
+        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
         {
           '@type': 'ListItem',
           position: 2,
@@ -332,16 +398,20 @@ export function moduleJsonLd(page: Exclude<SeoPage, 'home'>): Record<string, unk
         },
       ],
     },
-    faqJsonLd(MESSAGES.en.about[page].faq),
+    faqJsonLd(url, MESSAGES.en.about[page].faq),
   ];
 }
 
+/** The FAQ a page shows, tied to that page's learning resource. */
 function faqJsonLd(
+  url: string,
   faq: readonly { readonly q: string; readonly a: string }[]
 ): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    isPartOf: { '@id': `${url}#resource` },
     mainEntity: faq.map((f) => ({
       '@type': 'Question',
       name: f.q,
@@ -354,25 +424,26 @@ function faqJsonLd(
 export function siteJsonLd(): Record<string, unknown>[] {
   const modules = (
     [
+      'circuits',
+      'ac',
+      'electronics',
       'convolution',
       'fourier',
-      'ac',
-      'circuits',
       'sensors',
       'simulator',
-      'electronics',
       'actuators',
     ] as const
   ).map((page, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     url: `${SITE_URL}${SEO[page].path}`,
-    name: SEO[page].title,
+    name: MESSAGES.en.landing.modules[page].title,
   }));
   return [
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
       name: SITE_NAME,
       url: SITE_URL,
       description: SEO.home.description,
@@ -380,8 +451,21 @@ export function siteJsonLd(): Record<string, unknown>[] {
     },
     {
       '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}/#page`,
+      name: SEO.home.title,
+      description: SEO.home.description,
+      url: `${SITE_URL}/`,
+      inLanguage: ['en', 'th'],
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      mainEntity: { '@id': `${SITE_URL}/#labs` },
+    },
+    {
+      '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: `${SITE_NAME} modules`,
+      '@id': `${SITE_URL}/#labs`,
+      name: `${SITE_NAME} interactive labs`,
+      numberOfItems: modules.length,
       itemListElement: modules,
     },
   ];
@@ -393,27 +477,7 @@ export function siteJsonLd(): Record<string, unknown>[] {
 
 /** Metadata for a topic page: its own title, description and canonical URL. */
 export function topicMetadata(topic: Topic): Metadata {
-  const path = topicPath(topic);
-  return {
-    title: topic.seo.title,
-    description: topic.seo.description,
-    keywords: [...topic.seo.keywords],
-    alternates: { canonical: path },
-    openGraph: {
-      type: 'article',
-      siteName: SITE_NAME,
-      url: path,
-      title: topic.seo.title,
-      description: topic.seo.description,
-      locale: 'en_US',
-      alternateLocale: ['th_TH'],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: topic.seo.title,
-      description: topic.seo.description,
-    },
-  };
+  return searchMetadata({ ...topic.seo, path: topicPath(topic) });
 }
 
 /**
@@ -429,6 +493,9 @@ export function topicJsonLd(topic: Topic): Record<string, unknown>[] {
     {
       '@context': 'https://schema.org',
       '@type': ['LearningResource', 'WebApplication'],
+      '@id': `${url}#resource`,
+      mainEntityOfPage: url,
+      image: `${url}/opengraph-image`,
       name: en.h1,
       headline: en.h1,
       description: topic.seo.description,
@@ -443,11 +510,17 @@ export function topicJsonLd(topic: Topic): Record<string, unknown>[] {
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'Any (runs in a web browser)',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+      isPartOf: {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}${hub.path}#resource`,
+        name: hub.title,
+        url: `${SITE_URL}${hub.path}`,
+      },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumbs`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE_URL },
         {
@@ -459,6 +532,6 @@ export function topicJsonLd(topic: Topic): Record<string, unknown>[] {
         { '@type': 'ListItem', position: 3, name: en.nav, item: url },
       ],
     },
-    faqJsonLd(en.faq),
+    faqJsonLd(url, en.faq),
   ];
 }

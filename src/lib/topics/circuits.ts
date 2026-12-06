@@ -11,9 +11,9 @@ export const CIRCUIT_TOPICS: readonly Topic<CircuitMode>[] = [
     slug: 'ohms-law',
     mode: 'ohm',
     seo: {
-      title: "Ohm's Law Calculator & Simulator — V = I·R, I-V Graph",
+      title: 'Ohm’s Law Calculator & Circuit Simulator',
       description:
-        "Drag voltage and resistance and watch Ohm's law work: current I = V/R, power P = V·I, and the I-V graph with its operating point, on a live schematic.",
+        'Adjust voltage and resistance to see Ohm’s law in action. Read current, power and the I-V graph, follow a worked example and check your circuit understanding.',
       keywords: [
         "Ohm's law calculator",
         "Ohm's law simulator",
@@ -135,9 +135,9 @@ export const CIRCUIT_TOPICS: readonly Topic<CircuitMode>[] = [
     slug: 'series-parallel',
     mode: 'network',
     seo: {
-      title: 'Series and Parallel Resistor Calculator & Simulator',
+      title: 'Series & Parallel Resistor Simulator',
       description:
-        'Compare series and parallel resistors on a live circuit: equivalent resistance, total current, how voltage and current split, and the power each resistor dissipates.',
+        'Compare series and parallel resistor circuits with live current, voltage and power readings. Calculate equivalent resistance and learn with a worked example.',
       keywords: [
         'series and parallel resistors',
         'parallel resistor calculator',
@@ -267,9 +267,9 @@ export const CIRCUIT_TOPICS: readonly Topic<CircuitMode>[] = [
     slug: 'voltage-divider',
     mode: 'divider',
     seo: {
-      title: 'Voltage Divider Calculator & Simulator — Vout = V·R2/(R1+R2)',
+      title: 'Voltage Divider Calculator & Simulator',
       description:
-        'Build a voltage divider and watch Vout follow the resistor ratio, with the voltage ladder, the divider current and the loading effect explained step by step.',
+        'Change two resistors and a supply voltage to see how a voltage divider works. Read the output voltage, follow a worked example and learn about loading effects.',
       keywords: [
         'voltage divider calculator',
         'voltage divider formula',
@@ -388,9 +388,9 @@ export const CIRCUIT_TOPICS: readonly Topic<CircuitMode>[] = [
     slug: 'thevenin-norton',
     mode: 'thevenin',
     seo: {
-      title: 'Thévenin & Norton Equivalent Calculator — Step by Step',
+      title: 'Thévenin & Norton Equivalent Circuit Calculator',
       description:
-        'Find a Thévenin and Norton equivalent step by step: open-circuit Vth, Rth with the source off, short-circuit IN, the same load current, and maximum power transfer.',
+        'Find Thévenin and Norton equivalents with a live circuit and worked calculations. Compare load current and explore resistance matching for maximum power transfer.',
       keywords: [
         'Thevenin equivalent calculator',
         'Thevenin theorem',
@@ -531,9 +531,9 @@ export const CIRCUIT_TOPICS: readonly Topic<CircuitMode>[] = [
     slug: 'mesh-nodal-analysis',
     mode: 'mesh',
     seo: {
-      title: 'Mesh & Nodal Analysis — Solved Step by Step (KVL, KCL)',
+      title: 'Mesh & Nodal Analysis: Interactive Examples',
       description:
-        'Solve one two-source circuit by mesh analysis (KVL, a 2×2 matrix) and by nodal analysis (KCL, one equation), with every number filled in, and compare.',
+        'Solve a two-source circuit using mesh and nodal analysis. Follow KVL and KCL equations with live values, compare both methods and work through a solved example.',
       keywords: [
         'mesh analysis',
         'nodal analysis',

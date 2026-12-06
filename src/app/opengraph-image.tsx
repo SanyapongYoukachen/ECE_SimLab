@@ -1,14 +1,14 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogCard } from '@/lib/og/card';
+import { SEO, SITE_NAME } from '@/lib/seo';
 
-export const alt = 'Circuit simulators & signal graphs — ECE Labsim';
+export const alt = `${SEO.home.title} — ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image(): ReturnType<typeof ogCard> {
   return ogCard({
-    kicker: 'ECE Labsim',
-    title: 'Circuit simulators & signal graphs',
-    subtitle:
-      'Convolution, Fourier transform, AC and DC circuits, and a Wheatstone bridge sensor lab.',
+    kicker: SITE_NAME,
+    title: SEO.home.title,
+    subtitle: SEO.home.description,
   });
 }

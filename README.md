@@ -302,8 +302,15 @@ specific queries students type ("Wheatstone bridge simulator", "convolution
 visualizer", "power factor phasor") rather than only "circuit simulator",
 where established tools dominate. Also generated:
 
-- `app/robots.ts` and `app/sitemap.ts`
-- per-route `opengraph-image.tsx` share cards (`lib/og/card.tsx`)
+- `app/robots.ts` and `app/sitemap.ts`, listing the 21 public learning pages.
+  The verification utility stays `noindex` and outside the sitemap. No
+  `lastModified` dates are emitted until content revision dates are tracked.
+- Per-route `opengraph-image.tsx` share cards (`lib/og/card.tsx`) in the same
+  visual style as the interface. Cards and Open Graph/Twitter metadata use
+  the same titles and descriptions as search metadata.
+- Structured data distinguishes module directories (`CollectionPage` with
+  topic lists) from simulations (`LearningResource` and `WebApplication`),
+  with stable identifiers, canonical links and breadcrumb trails.
 - a server-rendered **About** section under every module (`ModuleAbout`,
   text in the i18n `about` dictionary). The modules render client-side, so
   without it crawlers see little more than "Loading module…".
@@ -322,6 +329,12 @@ where established tools dominate. Also generated:
 Set `NEXT_PUBLIC_SITE_URL` for a custom domain (default:
 `https://ece-sim-lab.vercel.app`) and `GOOGLE_SITE_VERIFICATION` to verify
 Google Search Console by meta tag.
+
+Metadata remains English because language is a browser preference on a shared
+URL. No `hreflang` alternates are advertised without distinct language URLs.
+The page content and learning-resource data still support English and Thai.
+SEO checks in `e2e/seo.spec.ts` verify rendered HTML without JavaScript,
+canonical URLs, indexing rules, sitemap coverage and all 26 sharing images.
 
 ### Actuators: rotation and discrete stepping, not just current flow
 

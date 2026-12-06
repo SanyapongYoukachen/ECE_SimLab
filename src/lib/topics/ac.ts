@@ -13,9 +13,9 @@ export const AC_TOPICS: readonly Topic<AcMode>[] = [
     slug: 'generator',
     mode: 'generator',
     seo: {
-      title: 'AC Generator Simulator — How Electricity Is Generated',
+      title: 'AC Generator Simulator: Faraday’s Law',
       description:
-        'Turn an AC generator by hand: see Faraday’s law make a sine wave, with poles, speed and f = P·n/120, peak and RMS EMF, slip rings, load current and power.',
+        'Explore how an AC generator produces electricity. Adjust coil speed, magnetic field and poles to connect Faraday’s law with frequency, peak voltage and RMS.',
       keywords: [
         'AC generator simulation',
         'how electricity is generated',
@@ -176,9 +176,9 @@ export const AC_TOPICS: readonly Topic<AcMode>[] = [
     slug: 'sine-wave-rms',
     mode: 'sine',
     seo: {
-      title: 'Sine Wave & RMS Calculator — Peak, RMS, Phasor',
+      title: 'RMS Calculator & Sine Wave Simulator',
       description:
-        'Why 220 V mains peaks at 311 V: square the wave, average it, take the root. Compare RMS of sine, square and triangle waves, and watch the phasor draw the sine.',
+        'See why a sine wave’s peak and RMS voltages differ. Compare sine, square and triangle waves, follow a rotating phasor and learn with a worked RMS example.',
       keywords: [
         'RMS calculator',
         'RMS voltage',
@@ -335,9 +335,9 @@ export const AC_TOPICS: readonly Topic<AcMode>[] = [
     slug: 'rlc-power-factor',
     mode: 'load',
     seo: {
-      title: 'Power Factor & RLC Circuit Simulator — Leading, Lagging',
+      title: 'RLC Circuit & Power Factor Simulator',
       description:
-        'Connect R, L and C loads to 220 V and watch current lead or lag: impedance, phase angle, real, reactive and apparent power, power factor correction and resonance.',
+        'Change resistance, inductance and capacitance to explore impedance, leading and lagging current, the power triangle and resonance in an interactive AC lab.',
       keywords: [
         'power factor',
         'power factor calculator',
@@ -519,9 +519,9 @@ export const AC_TOPICS: readonly Topic<AcMode>[] = [
     slug: 'three-phase',
     mode: 'threephase',
     seo: {
-      title: 'Three-Phase Power Simulator — Star & Delta, √3 Explained',
+      title: 'Three-Phase Simulator: Star & Delta',
       description:
-        'See three-phase AC: three coils 120° apart, phasors, line vs phase voltage (√3), star and delta connection, neutral current and constant total power.',
+        'Explore three-phase power with rotating phasors and live waveforms. Compare star and delta connections, line and phase voltages, neutral current and load balance.',
       keywords: [
         'three phase',
         'three phase power',

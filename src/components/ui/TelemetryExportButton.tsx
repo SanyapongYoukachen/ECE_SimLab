@@ -9,7 +9,7 @@ export function TelemetryExportButton(): React.JSX.Element {
     <button
       type="button"
       onClick={() => downloadEventsAsJson()}
-      className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-2)] transition-colors"
+      className="min-h-11 rounded-xl border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-2)] transition-colors"
       title={t.exportLogTitle}
     >
       {t.exportLog}

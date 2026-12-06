@@ -1,13 +1,14 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogCard } from '@/lib/og/card';
+import { SEO, SITE_NAME } from '@/lib/seo';
 
-export const alt = 'Fourier transform & FFT explorer — ECE Labsim';
+export const alt = `${SEO.fourier.title} — ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image(): ReturnType<typeof ogCard> {
   return ogCard({
-    kicker: 'ECE Labsim · Module 2',
-    title: 'Fourier transform & FFT explorer',
-    subtitle: 'A signal graph and its spectrum side by side: leakage, bins and windows.',
+    kicker: SITE_NAME,
+    title: SEO.fourier.title,
+    subtitle: SEO.fourier.description,
   });
 }

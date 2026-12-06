@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex flex-wrap gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-2)] p-1"
+      className="flex flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1"
     >
       {options.map((opt, index) => {
         const selected = opt.value === value;
@@ -69,7 +69,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={
-              'rounded px-3 py-1.5 text-sm transition-colors ' +
+              'min-h-10 rounded-lg px-3 py-2 text-sm transition-colors ' +
               (selected
                 ? 'bg-[var(--surface)] text-[var(--foreground)] shadow-sm font-medium'
                 : 'text-[var(--foreground)]/70 hover:text-[var(--foreground)]')

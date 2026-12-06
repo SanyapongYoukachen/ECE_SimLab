@@ -11,9 +11,9 @@ export const ELECTRONICS_TOPICS: readonly Topic<ElectronicsState['mode']>[] = [
     slug: 'pn-junction',
     mode: 'pn',
     seo: {
-      title: 'P-N Junction Simulator — Depletion Region & Band Diagram',
+      title: 'P-N Junction & Depletion Region Simulator',
       description:
-        'Watch a P-N junction form: holes, electrons and fixed ions, the depletion region and built-in potential, and how forward and reverse bias change the barrier.',
+        'See a P-N junction form as electrons and holes move. Adjust doping and bias to explore the depletion region, built-in potential and energy bands step by step.',
       keywords: [
         'pn junction simulation',
         'depletion region',
@@ -174,9 +174,9 @@ export const ELECTRONICS_TOPICS: readonly Topic<ElectronicsState['mode']>[] = [
     slug: 'diode',
     mode: 'diode',
     seo: {
-      title: 'Diode Simulator — I-V Curve, Load Line & LED Circuit',
+      title: 'Diode & LED Simulator: I-V Curves',
       description:
-        'Put a diode or LED in a circuit and find the operating point on its I-V curve with the load line. Compare the ideal, 0.7 V drop and exponential diode models.',
+        'Explore diode and LED circuits with live I-V curves and load lines. Compare ideal, constant-drop and exponential models, then follow a worked operating-point example.',
       keywords: [
         'diode simulator',
         'diode I-V curve',
@@ -341,9 +341,9 @@ export const ELECTRONICS_TOPICS: readonly Topic<ElectronicsState['mode']>[] = [
     slug: 'bjt',
     mode: 'bjt',
     seo: {
-      title: 'BJT Transistor Simulator — Cutoff, Active, Saturation',
+      title: 'BJT Transistor Simulator: Operating Regions',
       description:
-        'See how an NPN transistor works: a small base current controls a large collector current, IC = β·IB, on live output curves with a load line and its three regions.',
+        'Control an NPN transistor’s base current and watch collector current respond. Explore cutoff, active and saturation regions using live curves and a worked example.',
       keywords: [
         'transistor simulator',
         'BJT simulator',
@@ -499,9 +499,9 @@ export const ELECTRONICS_TOPICS: readonly Topic<ElectronicsState['mode']>[] = [
     slug: 'amplifier',
     mode: 'amp',
     seo: {
-      title: 'Common Emitter Amplifier Simulator — Gain, Bias, Clipping',
+      title: 'Common-Emitter Amplifier Simulator',
       description:
-        'Bias a common-emitter BJT amplifier with a voltage divider, read its Q-point and gain, and push the input until the output distorts and clips on the load line.',
+        'Set the bias of a common-emitter transistor amplifier and explore gain, the Q-point and signal clipping. Connect input and output waveforms with a worked example.',
       keywords: [
         'common emitter amplifier',
         'transistor amplifier simulator',
