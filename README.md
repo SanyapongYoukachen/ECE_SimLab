@@ -1,18 +1,24 @@
 # ECE Labsim
 
 An interactive teaching instrument for signals and circuits, built for
-undergraduate ECE courses. Five linked modules show the same object in two
+undergraduate ECE courses. Eight linked modules show the same object in two
 representations at once — manipulate either one, watch the other respond.
 
 Live modules: **Convolution** (flip-and-slide, drag-to-edit) · **Fourier
 transform explorer** (time domain ↔ spectrum, spectral leakage, Web Audio
 playback) · **AC circuits** (sine waves, RMS and phasors; R/L/C loads with
 leading and lagging current, the power triangle, power factor and resonance)
-· **DC circuits** (Ohm's law, series/parallel
-resistors, the voltage divider — a schematic linked to a live I-V plot, power
-bars, or a voltage ladder) · **Circuit simulator** (tabbed, one simulated
-circuit per tab — the Wheatstone bridge first — with animated current flow
-through every branch).
+· **DC circuits** (Ohm's law, series/parallel resistors, the voltage
+divider, Thévenin/Norton equivalents, mesh and nodal analysis) · **Sensors**
+(an LDR and an NTC thermistor, from the physical effect through a voltage
+divider and ADC to a measured number) · **Circuit simulator** (tabbed, one
+simulated circuit per tab — the Wheatstone bridge first, with free and
+sensing modes — with animated current flow through every branch) ·
+**Electronics** (P/N junction, diode, BJT and a common-emitter amplifier) ·
+**Actuators** (tabbed — DC motor, stepping motor, relay — electrical signals
+becoming motion and switching, with a genuinely spinning rotor, a genuinely
+discrete-stepping rotor, and a relay whose load circuit visibly switches
+on).
 
 No backend, no database. Everything — including student answers to the
 prediction gate/check and the interaction log — lives in the browser (URL
@@ -27,7 +33,7 @@ npm run dev       # http://localhost:3000
 
 ```bash
 npm run test        # vitest — lib/dsp and lib/circuits unit tests
-npm run test:e2e     # playwright — smoke suite across all five modules
+npm run test:e2e     # playwright — smoke suite across all eight modules
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
 npm run build        # production build (static per-route prerender)
@@ -40,17 +46,20 @@ src/
   lib/dsp/       pure TypeScript DSP math, zero React/DOM imports, fully unit-tested
   lib/circuits/  pure TypeScript circuit math (Ohm's law, series/parallel, divider,
                  Wheatstone bridge nodal analysis), same style
+  lib/actuators/ pure TypeScript actuator math (DC motor steady-state, stepper
+                 sequencing, relay pull-in/switching), same style
   lib/plot/      canvas primitives: scales, axes, stems, lines, hit-testing, theme tokens,
-                 plus a hand-drawn schematic kit (resistor, battery, wires, current arrows,
-                 animated current-flow dots)
+                 plus a hand-drawn schematic kit (resistor, coil, battery, wires, current
+                 arrows, animated current-flow dots)
   lib/state/     Zod schemas + URL <-> state codecs + localStorage telemetry
   components/
     ui/          shared controls: PlotCanvas, AnimatedCanvas, Slider, SegmentedControl,
                  PredictionGate, PredictionCheck, ThemeToggle, LiveRegion, ModuleShell, ...
     modules/     one directory per module (convolution / fourier / ac / circuits /
-                 simulator), each with its own panels, scales, and orchestrating
-                 <XModule> component — simulator/ additionally nests one directory
-                 per simulated circuit (wheatstone/ so far)
+                 sensors / simulator / electronics / actuators), each with its own
+                 panels, scales, and orchestrating <XModule> component — simulator/
+                 and actuators/ additionally nest one directory per circuit/actuator
+                 (wheatstone/; dc-motor/, stepper/, relay/)
   app/
     page.tsx                 landing page
     convolution/page.tsx
@@ -58,6 +67,7 @@ src/
     ac/page.tsx               (/theorem redirects here — see next.config.ts)
     circuits/page.tsx
     simulator/page.tsx
+    actuators/page.tsx
 e2e/             Playwright smoke tests
 ```
 
@@ -304,6 +314,17 @@ where established tools dominate. Also generated:
 - a server-rendered **About** section under every module (`ModuleAbout`,
   text in the i18n `about` dictionary). The modules render client-side, so
   without it crawlers see little more than "Loading module…".
+- **topic pages**, one URL per search intent, for every module with
+  sections: AC (`/ac/<topic>`), DC (`/circuits/<topic>`), electronics
+  (`/electronics/<topic>`) and actuators (`/actuators/dc-motor`,
+  `/stepper-motor`, `/relay`). Each has its own title, description and
+  share card, and a server-rendered article in both languages
+  (`lib/topics`). The module page becomes a hub linking to them; old
+  `?mode=` (actuators: `?tab=`) links redirect, see `next.config.ts`.
+- **structured data on every page**: `LearningResource`, `BreadcrumbList`
+  and `FAQPage` (the FAQ shown in the About section or the article).
+  `lib/seo.test.ts` keeps every title ≤ 60 characters, every description
+  120–170, and each one unique.
 
 Set `NEXT_PUBLIC_SITE_URL` for a custom domain (default:
 `https://ece-sim-lab.vercel.app`) and `GOOGLE_SITE_VERIFICATION` to verify
@@ -313,7 +334,65 @@ Metadata remains English because language is a browser preference on a shared
 URL. No `hreflang` alternates are advertised without distinct language URLs.
 The page content and learning-resource data still support English and Thai.
 SEO checks in `e2e/seo.spec.ts` verify rendered HTML without JavaScript,
-canonical URLs, indexing rules, sitemap coverage and all 22 sharing images.
+canonical URLs, indexing rules, sitemap coverage and all 26 sharing images.
+
+### Actuators: rotation and discrete stepping, not just current flow
+
+`/actuators` is a hub; each actuator has its own topic page
+(`app/actuators/[topic]`), and its component directory (`dc-motor/`,
+`stepper/`, `relay/`) is fully independent, with its own state, math, and
+question bank. The physics:
+
+- **DC motor** (`lib/actuators/dcMotor.ts`): steady-state only (no
+  acceleration dynamics). The armature loop `V = I·Ra + Ke·ω` and the torque
+  balance `Kt·I = B·ω + Tl` reduce, with `Kt = Ke = K`, to one closed-form
+  equation for `ω` — same spirit as the Wheatstone bridge, a direct solve
+  rather than an integration. **PWM** is the averaged model: the motor sees
+  `V = duty × supply`, which holds when the switching frequency is well
+  above the armature's L/R corner. If that voltage cannot produce the load
+  torque even at standstill, the motor **stalls** (ω = 0, I = V/Ra) instead
+  of running backwards. `duty` defaults to 100 %, so links from before PWM
+  existed reproduce unchanged.
+- **Stepper** (`lib/actuators/stepper.ts`): no solving at all — `solveStepper`
+  is a pure function of elapsed time, step rate, and direction
+  (`Math.floor(elapsedSec * stepRate)`), so scrubbing a slider never drifts
+  from what the formula says. Full-step and half-step are two fixed
+  4-/8-state coil-sequence tables (`FULL_STEP_SEQUENCE`,
+  `HALF_STEP_SEQUENCE`) walked by that step index. `fieldAngleDeg` sums the
+  energized poles' directions to give where the rotor magnet points within
+  one electrical cycle; the shaft turns `1/polePairs` as far
+  (`polePairs = stepsPerRev / 4`).
+- **Relay** (`lib/actuators/relay.ts`): coil current is Ohm's law; the
+  armature closes onto NO once that current clears `pullInCurrent` (mA).
+  Load current is gated entirely by that boolean — NC is wired nowhere, just
+  a dead-end stub marking where the armature rests when de-energized — so
+  the load loop's current-flow dots visibly start and stop as the relay
+  switches, rather than merely rerouting.
+
+What each tab draws:
+
+- **DC motor**: the armature loop with a PWM switch on its top rail, a
+  rotor needle turning at the solved speed (drawn 20× slower, since real
+  speeds alias into flicker at 60 fps), and `PwmWaveform` — the chopped
+  armature voltage over three periods with its average as a dashed line.
+- **Stepper**: the magnetic picture for one electrical cycle. Four stator
+  poles A–D, each with its coil; an energized pole turns blue and shows an
+  S face, and pulls the N half of the permanent-magnet rotor toward it. A
+  shaft dial beside it shows the mechanical angle, the rotor's angle divided
+  by the pole pairs. The rotor rides a lightly damped spring so it rings a
+  little as it lands on each step.
+- **Relay**: two views side by side. `RelaySchematic` is the circuit
+  symbol: coil rectangle K1 (A1/A2), a changeover contact (COM, NC, NO), the
+  dashed mechanical link between them, and a dashed outline around the one
+  part. `RelayStructure` is a cutaway of the same part: coil on an iron
+  core, yoke, hinged armature, return spring and the moving contact, with
+  the flux path drawn while energized and a little contact bounce as the
+  armature lands.
+
+All three respect `prefers-reduced-motion`: `AnimatedCanvas` freezes `phase`
+at `0`, and each drawing snaps straight to its solved state (the stepper's
+draw function is pure in elapsed time, so step 0 is already a valid
+position).
 
 ## Adding another module
 

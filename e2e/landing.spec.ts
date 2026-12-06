@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('landing page', () => {
-  test('links to all seven modules', async ({ page }) => {
+  test('links to all eight modules', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Convolution', exact: true })).toBeVisible();
@@ -11,6 +11,7 @@ test.describe('landing page', () => {
     await expect(page.getByRole('link', { name: 'Sensors: from physics to signal' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Electronics', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Circuit simulator' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Actuators' })).toBeVisible();
   });
 
   test('navigates into a module', async ({ page }) => {
@@ -24,7 +25,7 @@ test.describe('landing page', () => {
   }) => {
     await page.goto('/');
     const library = page.getByRole('navigation', { name: 'Explore labs' });
-    await expect(library.getByRole('link')).toHaveCount(7);
+    await expect(library.getByRole('link')).toHaveCount(8);
     await page.getByRole('button', { name: 'Signals & systems', exact: true }).click();
     await expect(library.getByRole('link')).toHaveCount(2);
     await expect(library.getByRole('link', { name: 'Convolution', exact: true })).toBeVisible();
@@ -38,7 +39,7 @@ test.describe('landing page', () => {
       'aria-pressed',
       'true'
     );
-    await expect(library.getByRole('link')).toHaveCount(7);
+    await expect(library.getByRole('link')).toHaveCount(8);
   });
 
   test('offers a working first experiment and fits the viewport', async ({ page }) => {
@@ -79,6 +80,10 @@ test.describe('search engine surface', () => {
       '/sensors',
       '/simulator',
       '/electronics/pn-junction',
+      '/actuators',
+      '/actuators/dc-motor',
+      '/actuators/stepper-motor',
+      '/actuators/relay',
     ]) {
       expect(sitemap).toContain(`${path}</loc>`);
     }

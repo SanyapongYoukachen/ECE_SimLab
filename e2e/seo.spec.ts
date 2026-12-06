@@ -85,7 +85,9 @@ test('module directories list real lessons; simulations describe learning resour
   page,
 }) => {
   await page.goto('/circuits');
-  const hub = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const hub = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').first().textContent())!
+  );
   expect(hub['@type']).toContain('CollectionPage');
   expect(hub['@type']).not.toContain('WebApplication');
   const links = await page
@@ -96,7 +98,9 @@ test('module directories list real lessons; simulations describe learning resour
     hub.mainEntity.itemListElement.map((item: { url: string }) => new URL(item.url).pathname)
   ).toEqual(links);
   await page.goto('/simulator');
-  const lab = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const lab = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').first().textContent())!
+  );
   expect(lab['@type']).toContain('LearningResource');
   expect(lab['@type']).toContain('WebApplication');
   expect(lab.isAccessibleForFree).toBe(true);

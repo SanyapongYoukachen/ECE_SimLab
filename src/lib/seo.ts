@@ -18,7 +18,15 @@ export const SITE_URL = (
 export const SITE_NAME = 'ECE Labsim';
 
 export type SeoPage =
-  'home' | 'convolution' | 'fourier' | 'ac' | 'circuits' | 'sensors' | 'simulator' | 'electronics';
+  | 'home'
+  | 'convolution'
+  | 'fourier'
+  | 'ac'
+  | 'circuits'
+  | 'sensors'
+  | 'simulator'
+  | 'electronics'
+  | 'actuators';
 
 interface PageSeo {
   readonly path: string;
@@ -38,7 +46,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
     path: '/',
     title: 'Free Circuit & Signal Simulators | ECE Labsim',
     description:
-      'Learn electrical engineering with 7 free interactive labs. Explore circuits, signals, sensors and electronics at your own pace, with quizzes in English and Thai.',
+      'Learn electrical engineering with 8 free interactive labs. Explore circuits, signals, sensors, electronics and actuators, with quizzes in English and Thai.',
     keywords: [
       'circuit simulator',
       'online circuit simulator',
@@ -61,6 +69,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
       'Sensors',
       'Wheatstone bridge',
       'Semiconductor electronics',
+      'Actuators',
     ],
     priority: 1,
   },
@@ -229,6 +238,32 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
     teaches: ['P-N junction', 'Diodes', 'Bipolar junction transistor', 'Common-emitter amplifier'],
     priority: 0.9,
   },
+  actuators: {
+    path: '/actuators',
+    title: 'Actuator Simulator — DC Motor, Stepper Motor & Relay',
+    description:
+      'Interactive actuators: a DC motor with back-EMF and PWM speed control, a stepper motor stepping through its coil sequence, and a relay switching its NO/NC contacts.',
+    keywords: [
+      'DC motor simulator',
+      'stepper motor simulator',
+      'relay simulator',
+      'actuator simulator',
+      'motor torque speed curve',
+      'full step half step',
+      'relay pull-in current',
+      'มอเตอร์ไฟตรง',
+      'มอเตอร์สเตป',
+      'รีเลย์',
+    ],
+    teaches: [
+      'DC motor steady state',
+      'Armature circuit',
+      'Torque-speed balance',
+      'Stepper motor sequencing',
+      'Relay pull-in current',
+    ],
+    priority: 0.9,
+  },
 };
 
 export const VERIFY_SEO = {
@@ -292,73 +327,112 @@ export function verificationMetadata(): Metadata {
 }
 
 /**
- * schema.org structured data for a module: a free, browser-based learning
- * resource for undergraduates. Rendered as JSON-LD by <JsonLd>.
+ * schema.org structured data for a module page, one object per <JsonLd>:
+ * the free, browser-based learning resource itself, its breadcrumb
+ * (Home › module) and the FAQ from its About section, which is visible
+ * on the page.
  */
-export function moduleJsonLd(page: Exclude<SeoPage, 'home'>): Record<string, unknown> {
+export function moduleJsonLd(page: Exclude<SeoPage, 'home'>): Record<string, unknown>[] {
   const seo = SEO[page];
   const url = `${SITE_URL}${seo.path}`;
   const topics = Object.hasOwn(TOPICS, page) ? TOPICS[page as TopicModule] : undefined;
-  return {
-    '@context': 'https://schema.org',
-    '@type': topics
-      ? ['CollectionPage', 'LearningResource']
-      : ['LearningResource', 'WebApplication'],
-    '@id': `${url}#resource`,
-    name: seo.title,
-    description: seo.description,
-    url,
-    inLanguage: ['en', 'th'],
-    isAccessibleForFree: true,
-    learningResourceType: topics ? 'Interactive lab collection' : 'Interactive simulation',
-    educationalLevel: 'Undergraduate',
-    audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
-    teaches: [...seo.teaches],
-    keywords: seo.keywords.join(', '),
-    ...(topics
-      ? {
-          mainEntity: {
-            '@type': 'ItemList',
-            numberOfItems: topics.length,
-            itemListElement: topics.map((topic, i) => ({
-              '@type': 'ListItem',
-              position: i + 1,
-              name: topic.text.en.nav,
-              url: `${SITE_URL}${topicPath(topic)}`,
-            })),
-          },
-        }
-      : {
-          applicationCategory: 'EducationalApplication',
-          operatingSystem: 'Any (runs in a web browser)',
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        }),
-    image: `${url}/opengraph-image`,
-    isPartOf: { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': url,
-      breadcrumb: {
-        '@type': 'BreadcrumbList',
-        '@id': `${url}#breadcrumbs`,
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: MESSAGES.en.landing.modules[page].title,
-            item: url,
-          },
-        ],
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': topics
+        ? ['CollectionPage', 'LearningResource']
+        : ['LearningResource', 'WebApplication'],
+      '@id': `${url}#resource`,
+      name: seo.title,
+      description: seo.description,
+      url,
+      inLanguage: ['en', 'th'],
+      isAccessibleForFree: true,
+      learningResourceType: topics ? 'Interactive lab collection' : 'Interactive simulation',
+      educationalLevel: 'Undergraduate',
+      audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
+      teaches: [...seo.teaches],
+      keywords: seo.keywords.join(', '),
+      ...(topics
+        ? {
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: topics.length,
+              itemListElement: topics.map((topic, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: topic.text.en.nav,
+                url: `${SITE_URL}${topicPath(topic)}`,
+              })),
+            },
+          }
+        : {
+            applicationCategory: 'EducationalApplication',
+            operatingSystem: 'Any (runs in a web browser)',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          }),
+      image: `${url}/opengraph-image`,
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': url,
+        breadcrumb: { '@id': `${url}#breadcrumbs` },
       },
     },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumbs`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: MESSAGES.en.landing.modules[page].title,
+          item: url,
+        },
+      ],
+    },
+    faqJsonLd(url, MESSAGES.en.about[page].faq),
+  ];
+}
+
+/** The FAQ a page shows, tied to that page's learning resource. */
+function faqJsonLd(
+  url: string,
+  faq: readonly { readonly q: string; readonly a: string }[]
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    isPartOf: { '@id': `${url}#resource` },
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   };
 }
 
 /** The landing page: the site itself plus the list of modules. */
 export function siteJsonLd(): Record<string, unknown>[] {
   const modules = (
-    ['circuits', 'ac', 'electronics', 'convolution', 'fourier', 'sensors', 'simulator'] as const
+    [
+      'circuits',
+      'ac',
+      'electronics',
+      'convolution',
+      'fourier',
+      'sensors',
+      'simulator',
+      'actuators',
+    ] as const
   ).map((page, i) => ({
     '@type': 'ListItem',
     position: i + 1,
@@ -458,16 +532,6 @@ export function topicJsonLd(topic: Topic): Record<string, unknown>[] {
         { '@type': 'ListItem', position: 3, name: en.nav, item: url },
       ],
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      '@id': `${url}#faq`,
-      isPartOf: { '@id': `${url}#resource` },
-      mainEntity: en.faq.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
+    faqJsonLd(url, en.faq),
   ];
 }
