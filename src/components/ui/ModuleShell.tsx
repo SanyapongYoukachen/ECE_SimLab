@@ -17,6 +17,8 @@ interface ModuleShellProps {
   readonly crumbs?: readonly { readonly href: string; readonly label: React.ReactNode }[];
   /** Below the content; defaults to the module's About section. */
   readonly footer?: React.ReactNode;
+  /** The practice-tools box; off for modules with no questions to practise. */
+  readonly tools?: boolean;
 }
 
 export function ModuleShell({
@@ -26,6 +28,7 @@ export function ModuleShell({
   tagline,
   crumbs,
   footer,
+  tools = true,
 }: ModuleShellProps): React.JSX.Element {
   return (
     <>
@@ -67,13 +70,15 @@ export function ModuleShell({
               {tagline ?? <Localized pick={(m) => m.pages[page].tagline} />}
             </p>
           </div>
-          <div className="module-tools">
-            <span className="text-xs font-medium">
-              <Localized pick={(m) => m.learning.lessonTools} />
-            </span>
-            <PracticeModeToggle />
-            <TelemetryExportButton />
-          </div>
+          {tools && (
+            <div className="module-tools">
+              <span className="text-xs font-medium">
+                <Localized pick={(m) => m.learning.lessonTools} />
+              </span>
+              <PracticeModeToggle />
+              <TelemetryExportButton />
+            </div>
+          )}
         </header>
         <main id="main-content" className="flex min-w-0 flex-1 flex-col gap-10">
           <div>{children}</div>

@@ -207,6 +207,29 @@ export const RelayStateSchema = z.object({
 });
 export type RelayState = z.infer<typeof RelayStateSchema>;
 
+/** Electrical Machines: which chapter a topic page opens. */
+export const MachineChapterSchema = z.enum(['transformer']);
+export type MachineChapter = z.infer<typeof MachineChapterSchema>;
+
+/** The four stops of every machine chapter's learning path. */
+export const MachineStepSchema = z.enum(['see', 'why', 'model', 'use']);
+export type MachineStep = z.infer<typeof MachineStepSchema>;
+
+export const TransformerStateSchema = z.object({
+  step: MachineStepSchema.default('see'),
+  bench: z.enum(['load', 'oc', 'sc']).default('load'),
+  source: z.enum(['ac', 'dc']).default('ac'),
+  n1: z.number().int().min(200).max(1000).default(500),
+  n2: z.number().int().min(10).max(200).default(50),
+  f: z.number().min(25).max(60).default(50),
+  /** Load current, % of rated. */
+  load: z.number().min(0).max(125).default(100),
+  pf: z.number().min(0.5).max(1).default(0.8),
+  kind: z.enum(['lag', 'lead']).default('lag'),
+  core: z.enum(['laminated', 'solid']).default('laminated'),
+});
+export type TransformerState = z.infer<typeof TransformerStateSchema>;
+
 /** Instructor lecture-mode flag: when true, prediction gates are skipped entirely. */
 export const PredictFlagSchema = z
   .enum(['on', 'off'])

@@ -34,6 +34,15 @@
   --plot-structure: #858a9c;
   --plot-structure-faint: rgba(133, 138, 156, 0.28);
   --plot-danger: #c0392b;
+
+  /* Machines: one meaning per colour. Flux violet; N red, S slate (always labelled). */
+  --plot-flux: #7c3aed;
+  --pole-north: #cf3f35;
+  --pole-south: #4d6b9a;
+  --machine-steel: #a3abb9;
+  --machine-steel-dark: #5d6676;
+  --machine-copper: #c07a33;
+  --machine-copper-dark: #7f4a17;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,6 +64,14 @@
     --plot-structure: #737a95;
     --plot-structure-faint: rgba(115, 122, 149, 0.34);
     --plot-danger: #e5645a;
+
+    --plot-flux: #a78bfa;
+    --pole-north: #e0574c;
+    --pole-south: #7b97c4;
+    --machine-steel: #7a839b;
+    --machine-steel-dark: #3c4359;
+    --machine-copper: #cf8a43;
+    --machine-copper-dark: #7a4818;
   }
 }
 
@@ -76,6 +93,14 @@
   --plot-structure: #737a95;
   --plot-structure-faint: rgba(115, 122, 149, 0.34);
   --plot-danger: #e5645a;
+
+  --plot-flux: #a78bfa;
+  --pole-north: #e0574c;
+  --pole-south: #7b97c4;
+  --machine-steel: #7a839b;
+  --machine-steel-dark: #3c4359;
+  --machine-copper: #cf8a43;
+  --machine-copper-dark: #7a4818;
 }
 
 @theme inline {
@@ -595,6 +620,10 @@ input {
   color: #b47625;
   background: #bf873318;
 }
+.lab-card-power .lab-icon {
+  color: #c0453a;
+  background: #cf3f3516;
+}
 .card-category {
   font-size: 10px;
   color: color-mix(in srgb, var(--foreground) 65%, transparent);
@@ -974,4 +1003,427 @@ input {
     padding: 10px;
     font-size: 12px;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Electrical Machines: the machine is the hero. Desktop shows it beside its
+ * key controls without scrolling; on phones it stays pinned at the top while
+ * the controls scroll underneath.
+ * ------------------------------------------------------------------------- */
+.machine-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.machine-stage {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.machine-hero,
+.machine-controls,
+.machine-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.machine-hero {
+  padding: 12px;
+}
+.machine-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+@media (min-width: 1024px) {
+  .machine-stage {
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  }
+  .machine-controls {
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    position: sticky;
+    top: 16px;
+  }
+}
+@media (max-width: 1023px) {
+  .machine-hero {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 6px 8px;
+    box-shadow: 0 10px 18px -14px rgba(16, 19, 38, 0.45);
+  }
+}
+.machine-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.machine-hero-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.machine-hero-head span {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
+}
+.machine-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.machine-hero-foot .button-secondary,
+.machine-path-nav .button-secondary,
+.machine-path-nav .button-primary,
+.machine-try .button-secondary,
+.machine-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+@media (max-width: 1023px) {
+  .machine-hero-foot .muted {
+    display: none;
+  }
+  .machine-hero-foot button {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+}
+.machine-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.machine-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.machine-number span {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
+}
+.machine-number strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+.machine-number.is-warn {
+  outline: 2px solid var(--plot-danger);
+}
+.machine-number.is-warn strong {
+  color: var(--plot-danger);
+}
+.machine-warn {
+  border-left: 3px solid var(--plot-danger);
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--plot-danger) 8%, transparent);
+  border-radius: 6px;
+}
+.machine-calc {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre;
+}
+.machine-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.machine-path-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.machine-path-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  border-bottom: 3px solid transparent;
+}
+.machine-path-tabs button[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--foreground);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.machine-path-num,
+.machine-part-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .machine-path-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .machine-path-tabs button {
+    font-size: 13px;
+  }
+}
+.machine-path-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.machine-path-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+.machine-path-nav .button-primary:only-child {
+  margin-left: auto;
+}
+.machine-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 78ch;
+  line-height: 1.65;
+}
+.machine-panel h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.machine-panel h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.machine-panel h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.machine-panel .machine-card,
+.machine-panel .grid,
+.machine-panel > div:has(> .machine-card) {
+  max-width: none;
+}
+.machine-path-panel .machine-panel {
+  max-width: none;
+}
+.machine-path-panel .machine-panel > p,
+.machine-path-panel .machine-panel > h2,
+.machine-path-panel .machine-panel > h3,
+.machine-path-panel .machine-panel > .machine-formula,
+.machine-path-panel .machine-panel > .machine-parts,
+.machine-path-panel .machine-panel > .machine-elements {
+  max-width: 78ch;
+}
+.machine-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+.machine-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.machine-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.machine-eq {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+}
+.machine-formula dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.machine-formula dl > div {
+  display: contents;
+}
+.machine-formula dt {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.machine-sym {
+  border-radius: 6px;
+  padding: 0 3px;
+  text-decoration: underline dotted 1.5px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.machine-sym[aria-pressed='true'],
+.machine-sym:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.machine-parts {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.machine-parts button,
+.machine-elements button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.machine-parts button > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.machine-parts button > span:last-child > span {
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+}
+.machine-parts button[aria-pressed='true'],
+.machine-parts button:hover,
+.machine-elements button:hover,
+.machine-elements button:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.machine-elements {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.machine-elements button {
+  display: block;
+}
+.machine-try {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.machine-try h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.machine-try ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.machine-try li {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 10px 12px;
+}
+.machine-try li.is-open {
+  border-color: var(--accent);
+}
+.machine-try-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.machine-try-title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 15px;
+}
+.machine-try-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 2px 2px 34px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .machine-try-head {
+    flex-wrap: wrap;
+  }
+  .machine-try-body {
+    padding-left: 2px;
+  }
+}
+@media (max-width: 1023px) {
+  .machine-hero-head h2 {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .machine-controls .flex.flex-col.gap-2 {
+    gap: 4px;
+  }
+  .machine-controls {
+    gap: 12px;
+  }
+}
+.machine-try-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.machine-try-callout .machine-btn {
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+.machine-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+.machine-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

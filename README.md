@@ -1,7 +1,7 @@
 # ECE Labsim
 
 An interactive teaching instrument for signals and circuits, built for
-undergraduate ECE courses. Eight linked modules show the same object in two
+undergraduate ECE courses. Nine linked modules show the same object in two
 representations at once — manipulate either one, watch the other respond.
 
 Live modules: **Convolution** (flip-and-slide, drag-to-edit) · **Fourier
@@ -18,7 +18,9 @@ sensing modes — with animated current flow through every branch) ·
 **Actuators** (tabbed — DC motor, stepping motor, relay — electrical signals
 becoming motion and switching, with a genuinely spinning rotor, a genuinely
 discrete-stepping rotor, and a relay whose load circuit visibly switches
-on).
+on) · **Electrical machines** (chapter by chapter, each machine cut open and
+running — the transformer first: flux in a laminated core, turns ratio,
+open- and short-circuit tests, regulation and efficiency).
 
 No backend, no database. Everything — including student answers to the
 prediction gate/check and the interaction log — lives in the browser (URL
@@ -33,7 +35,7 @@ npm run dev       # http://localhost:3000
 
 ```bash
 npm run test        # vitest — lib/dsp and lib/circuits unit tests
-npm run test:e2e     # playwright — smoke suite across all eight modules
+npm run test:e2e     # playwright — smoke suite across all nine modules
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
 npm run build        # production build (static per-route prerender)
@@ -48,18 +50,23 @@ src/
                  Wheatstone bridge nodal analysis), same style
   lib/actuators/ pure TypeScript actuator math (DC motor steady-state, stepper
                  sequencing, relay pull-in/switching), same style
+  lib/machines/  pure TypeScript machine models (transformer from its OC/SC tests:
+                 regulation, efficiency, core losses), same style
   lib/plot/      canvas primitives: scales, axes, stems, lines, hit-testing, theme tokens,
                  plus a hand-drawn schematic kit (resistor, coil, battery, wires, current
-                 arrows, animated current-flow dots)
+                 arrows, animated current-flow dots) and a machine kit (laminated steel,
+                 copper windings, flux arrows, shaft, bearing, torque arrow, meters,
+                 non-overlapping callouts)
   lib/state/     Zod schemas + URL <-> state codecs + localStorage telemetry
   components/
     ui/          shared controls: PlotCanvas, AnimatedCanvas, Slider, SegmentedControl,
                  PredictionGate, PredictionCheck, ThemeToggle, LiveRegion, ModuleShell, ...
     modules/     one directory per module (convolution / fourier / ac / circuits /
-                 sensors / simulator / electronics / actuators), each with its own
+                 sensors / simulator / electronics / actuators / machines), each with its own
                  panels, scales, and orchestrating <XModule> component — simulator/
                  and actuators/ additionally nest one directory per circuit/actuator
-                 (wheatstone/; dc-motor/, stepper/, relay/)
+                 (wheatstone/; dc-motor/, stepper/, relay/); machines/ holds one
+                 directory per chapter plus the shared chapter parts
   app/
     page.tsx                 landing page
     convolution/page.tsx
@@ -68,6 +75,7 @@ src/
     circuits/page.tsx
     simulator/page.tsx
     actuators/page.tsx
+    machines/page.tsx        hub; machines/[topic] holds one page per chapter
 e2e/             Playwright smoke tests
 ```
 
@@ -393,6 +401,50 @@ All three respect `prefers-reduced-motion`: `AnimatedCanvas` freezes `phase`
 at `0`, and each drawing snaps straight to its solved state (the stepper's
 draw function is pure in elapsed time, so step 0 is already a valid
 position).
+
+### Electrical machines: teach, don't quiz
+
+`/machines` is a hub; each chapter is a topic page (`app/machines/[topic]`)
+with a server-rendered article (`lib/topics/machines.ts`, EN and TH). The
+module has no questions, so its pages hide the practice tools
+(`ModuleShell tools={false}`) and use no `ModuleTabs` or prediction gate.
+
+Every chapter follows one path, as tabs whose choice lives in the URL
+(`?step=`): **See it** (the machine cut open and moving, parts labelled),
+**Why it works** (one physical idea, shown in the picture), **Model it**
+(the equivalent circuit, each element linked to the part it stands for) and
+**Use it** (performance curves with a draggable operating point). Below the
+path, three to five **Try this** steps each set the controls, say where to
+look, and explain what happened; `e2e/machines.spec.ts` checks that each
+one really produces the numbers its text quotes.
+
+The shared parts live in `components/modules/machines/ChapterParts.tsx`:
+the stage (machine beside its controls on desktop, pinned at the top on
+phones), the path, Try this, the part list, key numbers and the
+calculations panel. One `useMachineClock` drives every canvas in a chapter,
+so the machine, its waveforms and its curves always show the same instant,
+and the slow-motion factor is always printed. Hovering or tapping a part
+(in the drawing, the part list, the circuit or an equation symbol) sets one
+`focus` that every view highlights.
+
+**Transformer** (`lib/machines/transformer.ts`): the 10 kVA, 2200/220 V,
+50 Hz unit is rebuilt from its open-circuit test (220 V, 1.5 A, 100 W on
+LV → Rc = 484 Ω, Xm = 153.9 Ω) and short-circuit test (110 V, rated
+current, 180 W on HV → Req = 8.712 Ω, Xeq = 22.58 Ω). Regulation and
+efficiency use the approximate circuit referred to HV and are quoted at
+rated voltage, as is standard (+4.27 % / +1.91 % / −1.24 % at 0.8 lag /
+unity / 0.8 lead; 96.62 % at full load, peak at 74.5 % load); these are
+unit tests. Dragging the turns scales each element the way winding a coil
+does — R, X and Xm with N², reactances with f, Rc with N1² — so the default
+turns reproduce the tests exactly, and the flux follows Φmax = V/(4.44 f N)
+with a saturation warning above 1.8 T. DC is modelled as what it is: no
+changing flux, no EMF, and only the winding resistance limiting the
+current.
+
+**Colour meanings** across the machine canvases: flux violet
+(`--plot-flux`), voltage blue, current green, torque orange, N pole red and
+S pole slate (`--pole-north`, `--pole-south`, always labelled), with steel
+and copper (`--machine-steel*`, `--machine-copper*`) drawn as materials.
 
 ## Adding another module
 

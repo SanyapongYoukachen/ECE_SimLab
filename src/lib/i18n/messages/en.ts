@@ -144,6 +144,7 @@ export const en = {
       circuits: 'Circuits',
       signals: 'Signals & systems',
       devices: 'Electronics & sensors',
+      power: 'Power & machines',
     },
     search: 'Search labs…',
     openLab: 'Open lab',
@@ -181,7 +182,7 @@ export const en = {
     kicker: 'ECE Labsim',
     title: 'Circuit simulators and signal graphs, made visible',
     intro:
-      "You can already do the algebra. These eight linked instruments are for the part algebra doesn't teach: what the operation actually does. Manipulate either representation and watch the other respond in real time.",
+      "You can already do the algebra. These nine linked instruments are for the part algebra doesn't teach: what the operation actually does. Manipulate either representation and watch the other respond in real time.",
     modules: {
       convolution: {
         kicker: 'Module 1',
@@ -230,6 +231,12 @@ export const en = {
         title: 'Actuators',
         description:
           'Electrical signals becoming motion and switching — a spinning DC motor, a discrete-stepping stepper motor, and a relay snapping between contacts.',
+      },
+      machines: {
+        kicker: 'Module 9',
+        title: 'Electrical machines',
+        description:
+          'Cut open a transformer and watch the flux carry power from one coil to the other, then model it, test it and predict its regulation and efficiency.',
       },
     },
     footerUrl:
@@ -282,6 +289,11 @@ export const en = {
       title: 'Actuators: motion and switching from an electrical signal',
       tagline:
         'Three topics, from continuous rotation to discrete steps to on/off switching. Each opens a live simulator, with the theory and a worked example underneath.',
+    },
+    machines: {
+      title: 'Electrical machines: see inside, then model and use them',
+      tagline:
+        'Each chapter opens a real machine cut open and moving, explains the one idea that makes it work, models it as a circuit and puts it to work on its performance curves.',
     },
   },
 
@@ -548,6 +560,34 @@ export const en = {
         {
           q: 'Why does a relay need a minimum pull-in current?',
           a: 'The coil has to generate enough magnetic force to physically pull the armature against its return spring. Below that pull-in current the spring wins and the contacts stay at rest; above it, the armature snaps over.',
+        },
+      ],
+    },
+    machines: {
+      intro:
+        'This electrical machines simulator opens each machine up and sets it running: the transformer first, with its laminated core, windings and flux in motion. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
+      points: [
+        'Drag the windings of a transformer and see the turns ratio set the output voltage.',
+        'Switch the supply to DC and see why a transformer needs a changing flux.',
+        'Run the open-circuit and short-circuit tests and turn the readings into an equivalent circuit.',
+        'Drag the operating point along the efficiency and regulation curves.',
+      ],
+      concepts: [
+        'Faraday’s law and E = 4.44 f N Φ',
+        'Turns ratio',
+        'Eddy-current and hysteresis loss',
+        'Equivalent circuit and referral',
+        'Open- and short-circuit tests',
+        'Voltage regulation and efficiency',
+      ],
+      faq: [
+        {
+          q: 'Why does a transformer not work on DC?',
+          a: 'A transformer works by a changing flux inducing a voltage in the secondary. DC makes a steady flux, so nothing is induced once the current settles, and only the winding’s small resistance limits the current, which can burn the winding out.',
+        },
+        {
+          q: 'What do the open-circuit and short-circuit tests measure?',
+          a: 'The open-circuit test, at rated voltage with no load, measures core loss and gives the magnetising branch Rc and Xm. The short-circuit test, at rated current with a small voltage, measures copper loss and gives the series Req and Xeq.',
         },
       ],
     },
@@ -1323,6 +1363,267 @@ export const en = {
       exaggerated: 'deformation exaggerated for visibility',
       tension: 'tension',
       compression: 'compression',
+    },
+  },
+  machines: {
+    chapters: 'Chapters',
+    chapterNames: { transformer: 'Transformer' },
+    path: {
+      label: 'Learning path',
+      steps: { see: 'See it', why: 'Why it works', model: 'Model it', use: 'Use it' },
+      next: (step: string) => `Next: ${step}`,
+    },
+    tryThis: {
+      title: 'Try this',
+      intro: 'Each step sets the machine up for you. Press it, watch the machine, then read why.',
+      button: 'Try it',
+      again: 'Set it again',
+      look: 'Where to look:',
+      why: 'What happened and why:',
+      close: 'Close this step',
+    },
+    showCalc: 'Show calculations',
+    hideCalc: 'Hide calculations',
+    slowMotion: (factor: string) => `shown ${factor}× slower than real time`,
+    dcHold: 'steady DC: nothing changes',
+    stillFrame: 'still frame (reduced motion)',
+    stepBack: '◀ ⅙ cycle',
+    stepForward: '⅙ cycle ▶',
+    transformer: {
+      machineTitle: 'Single-phase transformer · 10 kVA · 2200/220 V',
+      parts: {
+        core: {
+          name: 'Laminated core',
+          body: 'A ring of thin silicon-steel sheets. It carries the magnetic flux from one coil to the other.',
+        },
+        primary: {
+          name: 'Primary winding',
+          body: 'The coil connected to the supply. Its alternating current magnetises the core.',
+        },
+        secondary: {
+          name: 'Secondary winding',
+          body: 'The coil the load is connected to. The changing flux induces its voltage.',
+        },
+        flux: {
+          name: 'Magnetic flux Φ',
+          body: 'The magnetic field inside the steel. It loops through both coils, so it links them without any wire between them.',
+        },
+        supply: {
+          name: 'Supply',
+          body: '2200 V at 50 Hz on the high-voltage (HV) side.',
+        },
+        load: {
+          name: 'Load',
+          body: 'The equipment fed from the low-voltage (LV) side at 220 V, the Thai household phase voltage.',
+        },
+      },
+      scene: {
+        core: 'Laminated silicon-steel core',
+        primary: 'Primary (HV)',
+        secondary: 'Secondary (LV)',
+        turns: (n: number) => `N = ${n} turns`,
+        supply: (v: string, f: string) => `${v}\n${f} Hz`,
+        supplyDc: (v: string) => `${v}\nDC`,
+        load: 'Load',
+        loadDetail: (load: string, pf: string, kind: string) =>
+          `${load} %\npf ${pf}${kind ? ` ${kind}` : ''}`,
+        open: (v: string) => `open\n${v} here`,
+        short: 'shorted',
+        saturated: (b: string) => `saturating: B = ${b} T`,
+        dcWarning: (i: string) => `DC: no changing flux, V2 = 0, and ${i} flows`,
+        flux: 'magnetic flux Φ',
+      },
+      controls: {
+        bench: {
+          label: 'Connection',
+          load: 'Loaded',
+          oc: 'Open-circuit test',
+          sc: 'Short-circuit test',
+        },
+        source: { label: 'Supply', ac: 'AC', dc: 'DC' },
+        n1: 'Primary turns N1',
+        n2: 'Secondary turns N2',
+        load: 'Load current (% of rated)',
+        pf: 'Load power factor',
+        kind: { label: 'Power factor type', lag: 'Lagging (motors)', lead: 'Leading (capacitors)' },
+        kindShort: { lag: 'lag', lead: 'lead' },
+        f: 'Supply frequency f',
+        core: { label: 'Core', laminated: 'Laminated sheets', solid: 'Solid iron' },
+        drag: 'Drag a winding up or down to change its turns.',
+      },
+      numbers: {
+        v2: 'Secondary voltage V2',
+        b: 'Peak flux density B',
+        eta: 'Efficiency η',
+        reg: 'Regulation',
+        meterV: 'Voltmeter',
+        meterA: 'Ammeter',
+        meterW: 'Wattmeter',
+        ignoredCu: 'Copper loss (ignored)',
+        ignoredCore: 'Core loss (ignored)',
+        dcCurrent: 'Supply current',
+        flux: 'Core flux',
+        steady: 'steady',
+      },
+      warnSaturated:
+        'The core is saturating: the flux density is past the knee of the steel’s B–H curve, so a real transformer would draw a large, distorted magnetising current and overheat.',
+      warnDc:
+        'Only the winding’s resistance limits a steady current, so a real winding would burn out within seconds. Never connect a transformer to DC.',
+      live: {
+        ac: (v2: string, b: string, eta: string) =>
+          `Secondary voltage ${v2}, peak flux density ${b} tesla, efficiency ${eta} percent.`,
+        dc: (i: string) => `DC supply: no output voltage, supply current ${i}.`,
+      },
+      aria: {
+        scene: (n1: number, n2: number, bench: string, source: string, v2: string) =>
+          `Cutaway of a core-type transformer: laminated steel core, primary winding of ${n1} turns, secondary winding of ${n2} turns. Connection: ${bench}, ${source} supply. Secondary voltage ${v2}. Flux arrows in the core grow, shrink and reverse with the supply.`,
+        wave: 'Two cycles of the supply voltage, the core flux a quarter cycle behind it, and the secondary EMF in step with the supply.',
+        waveDc:
+          'DC switched on: the voltage steps up, the flux builds once and stays steady, and the secondary EMF is only a brief pulse.',
+        coreLoss: (core: string) =>
+          `A slice through one limb (${core}) with the eddy currents the changing flux drives in it, and the B–H loop of silicon steel compared with plain steel.`,
+        circuit:
+          'Approximate equivalent circuit referred to the HV side: supply V1, core-loss resistance Rc and magnetising reactance Xm in parallel, then R1, X1, R2 prime and X2 prime in series to the load.',
+        eta: (eta: string, load: string) =>
+          `Efficiency against load. Operating point: ${load} percent load, efficiency ${eta} percent. Use the arrow keys to change the load.`,
+        reg: (reg: string) =>
+          `Regulation against power factor, lagging to leading. Operating point: ${reg}. Use the arrow keys to change the power factor.`,
+      },
+      see: {
+        title: 'See it: two coils on one ring of steel',
+        intro:
+          'A transformer is two coils of copper wire wound on one ring of steel. There are no moving parts and no wire joining the two coils: energy crosses from one to the other through the magnetism in the steel. Hover over or tap a part to find it in the machine.',
+        watch:
+          'The violet arrows are the magnetic flux in the core. Watch them grow, shrink and reverse with every cycle of the supply. The green dots in the wires swing back and forth with the current: a wider swing means more current.',
+      },
+      why: {
+        title: 'Why it works: a changing flux',
+        plain: [
+          'Alternating current in the primary magnetises the core, first one way, then the other. The flux it makes runs round the whole steel ring, so it passes through the secondary coil too.',
+          'A changing flux through a coil induces a voltage in every turn of it (Faraday’s law). Every turn on the ring sees the same flux, so every turn gets the same voltage, on either coil. A coil with more turns therefore gets more volts: the voltages are in the ratio of the turns.',
+          'Only a changing flux induces a voltage. Connect the primary to DC and the flux settles to a steady value: the secondary gets one pulse at switch-on, then nothing.',
+        ],
+        defs: {
+          E: ['E', 'induced voltage in a coil, in volts rms (V)'],
+          f: ['f', 'supply frequency, in hertz (Hz): 50 Hz in Thailand'],
+          N: ['N', 'number of turns on that coil'],
+          phi: ['Φmax', 'peak flux in the core, in webers (Wb)'],
+        },
+        why444:
+          'The 4.44 is 2π/√2: 2π because the flux changes fastest where a sine wave crosses zero, √2 to turn the peak into an rms value.',
+        ratio:
+          'An ideal transformer wastes no power, so the power in equals the power out: V1·I1 = V2·I2. Step the voltage down ten times and the current steps up ten times.',
+        now: (n1: number, n2: number, ratio: string, v2: string) =>
+          `Now: N1 = ${n1}, N2 = ${n2}, so a = N1/N2 = ${ratio} and E2 = ${v2}.`,
+        waveTitle: 'Voltage, flux and induced EMF',
+        lossTitle: 'Why the core is laminated, and why it gets warm',
+        loss: [
+          'The changing flux also induces voltages in the steel itself. In a solid core these drive large circulating currents, called eddy currents, that heat the iron and waste power. Building the core from thin sheets, each coated with insulation, chops those currents into thin loops that carry little current. Eddy-current loss grows with the sheet thickness squared: halve the thickness and it drops to a quarter.',
+          'Silicon steel is chosen because it is easy to magnetise and demagnetise. Every cycle, the steel’s tiny magnetic regions are swung round and back, and that costs a little energy: the hysteresis loss. It equals the area inside the steel’s B–H loop, and silicon steel’s loop is narrow. Eddy-current and hysteresis loss together make the core loss, which is there whenever the transformer is switched on, loaded or not.',
+        ],
+      },
+      wave: {
+        v: 'v1 supply',
+        phi: 'Φ flux',
+        e: 'e2 induced, in step with v1',
+        eDc: 'e2 induced',
+        time: 'time →',
+        dcNote: 'flux steady → e2 = 0',
+      },
+      coreLoss: {
+        section: 'Slice through one limb',
+        laminated: 'small loops: little loss',
+        solid: 'one big loop: large loss',
+        loop: 'B–H loop',
+        silicon: 'silicon steel',
+        plain: 'plain steel',
+        area: 'area = energy lost per cycle',
+      },
+      model: {
+        title: 'Model it: a circuit that behaves the same',
+        intro:
+          'Engineers replace the real transformer with a circuit that behaves the same way. Each element stands for something physical: hover over one to see which part of the machine it is.',
+        caption: 'all values referred to the HV side',
+        elements: {
+          Rc: {
+            part: 'core',
+            name: 'Rc, core-loss resistance:',
+            body: 'stands for the power the core turns into heat (eddy currents and hysteresis).',
+          },
+          Xm: {
+            part: 'core',
+            name: 'Xm, magnetising reactance:',
+            body: 'draws the small current that magnetises the core.',
+          },
+          P: {
+            part: 'primary',
+            name: 'R1 and X1, the primary winding:',
+            body: 'R1 is the copper’s resistance, where current turns into heat (copper loss, I²R); X1 is its leakage reactance, the little flux that circles this coil without reaching the other.',
+          },
+          S: {
+            part: 'secondary',
+            name: 'R2′ and X2′, the secondary winding:',
+            body: 'the same two effects in the secondary, seen from the HV side, so multiplied by a².',
+          },
+        },
+        referTitle: 'Moving everything to one side with a²',
+        refer: (ratio: string, a2: string, r2: string, r2Ref: string) =>
+          `To draw both windings in one circuit, the secondary is “referred” to the primary: impedances are multiplied by a², voltages by a and currents divided by a. Here a = ${ratio}, so a² = ${a2}: the secondary’s ${r2} Ω looks like ${r2Ref} Ω from the HV side.`,
+        testsTitle: 'Finding the values: two tests',
+        testsIntro:
+          'The element values come from two quick measurements, each designed so that one kind of loss is too small to matter. Switch the bench to each test and watch the meters in the machine.',
+        oc: 'Rated voltage on the LV side, HV side open. Rated voltage means rated flux, so the core loses its full core loss. But only the tiny no-load current flows, so copper loss is negligible: the wattmeter reads core loss.',
+        sc: 'LV side shorted, voltage raised on the HV side until rated current flows. Rated current means full copper loss. But only about 5 % of rated voltage is needed, so the flux and core loss are tiny: the wattmeter reads copper loss.',
+      },
+      use: {
+        title: 'Use it: regulation and efficiency',
+        regPlain:
+          'Under load, the current through the winding resistance and leakage reactance loses some voltage, so V2 sags. Voltage regulation says by how much: how far V2 rises when the load is removed, as a percentage of its full-load value.',
+        regPf:
+          'Lagging loads, like motors, cause the biggest drop. Unity-power-factor loads cause less. Leading loads, like capacitors, can make V2 rise under load, so the regulation becomes negative.',
+        etaPlain:
+          'Efficiency is output power over input power. Core loss is fixed whenever the transformer is on; copper loss grows with the square of the load current. So efficiency is low at light load, peaks where the two losses are equal, then falls again.',
+        etaMax:
+          'Pcu = x²·Pcu,rated at a fraction x of full load; the peak is at x = √(Pcore / Pcu,rated).',
+        more: 'Three-phase connections (Y and Δ), the autotransformer, polarity and running two transformers in parallel are explained in the article below.',
+      },
+      curves: {
+        etaTitle: 'Efficiency against load',
+        etaAxis: 'load, % of rated',
+        etaMax: (load: string) => `max at ${load} %: Pcu = Pcore`,
+        regTitle: 'Regulation against power factor',
+        lag: 'lagging',
+        lead: 'leading',
+        unity: 'unity',
+        drag: 'Drag the white point on either curve, or focus a curve and use the arrow keys.',
+      },
+      try: {
+        dc: {
+          title: 'Connect the primary to DC',
+          look: 'the flux arrows in the core, and the secondary voltage.',
+          why: 'The arrows stop pulsing: a steady current makes a steady flux, and only a changing flux induces a voltage, so V2 falls to zero. Worse, nothing but the winding’s small resistance now limits the current: about 505 A, more than 100 times rated, so a real winding would burn out.',
+        },
+        turns: {
+          title: 'Halve the primary turns',
+          look: 'the flux arrows, the flux density B and the secondary voltage.',
+          why: 'The supply still forces E1 = 4.44·f·N1·Φmax to equal 2200 V. With half the turns, each turn must carry twice the flux, so B doubles to 3.0 T, far past the 1.8 T where silicon steel saturates. Twice the flux through the same 50 secondary turns doubles V2 to 440 V. This is why a transformer must not be fed above its rated voltage or below its rated frequency.',
+        },
+        oc: {
+          title: 'Run the open-circuit test',
+          look: 'the three meters on the low-voltage side.',
+          why: 'Rated voltage, 220 V, means rated flux, so the core loses its full 100 W. But with the HV side open, only the 1.5 A no-load current flows, so the copper loss is about 0.1 W. The wattmeter reads core loss alone, which gives Rc = 484 Ω and Xm = 153.9 Ω.',
+        },
+        sc: {
+          title: 'Run the short-circuit test',
+          look: 'the meter readings, compared with the open-circuit test.',
+          why: 'Only 110 V, 5 % of rated, pushes rated current, 4.55 A, through the shorted transformer. Rated current means full copper loss, 180 W. But 5 % of the voltage means 5 % of the flux and only about 0.25 W of core loss. So the wattmeter reads copper loss, which gives Req = 8.71 Ω and Xeq = 22.6 Ω.',
+        },
+        lead: {
+          title: 'Switch the load to leading',
+          look: 'the white point on the regulation curve, and V2.',
+          why: 'A leading (capacitive) current flowing through the winding’s leakage reactance raises the voltage instead of dropping it. The regulation turns negative, −1.24 % at full load and 0.8 leading, and V2 under load rises above its 220 V no-load value.',
+        },
+      },
     },
   },
 };
