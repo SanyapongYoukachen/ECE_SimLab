@@ -1,3 +1,4 @@
+import type { z } from 'zod';
 import {
   CircuitStateSchema,
   ConvolutionStateSchema,
@@ -25,6 +26,8 @@ import {
   type StepperState,
   TransformerStateSchema,
   type TransformerState,
+  InductionStateSchema,
+  type InductionState,
   type WheatstoneState,
 } from './schemas';
 
@@ -402,17 +405,7 @@ export function decodeTransformerState(params: URLSearchParams): TransformerStat
     kind: params.get('pfk') ?? undefined,
     core: params.get('core') ?? undefined,
   };
-  const result = TransformerStateSchema.safeParse(raw);
-  if (result.success) return result.data;
-  // Keep every valid field; only the bad ones fall back to their defaults.
-  const fallback = TransformerStateSchema.parse({});
-  const shape = TransformerStateSchema.shape;
-  const merged: Record<string, unknown> = { ...fallback };
-  for (const [key, value] of Object.entries(raw)) {
-    const field = shape[key as keyof typeof shape].safeParse(value);
-    if (field.success && value !== undefined) merged[key] = field.data;
-  }
-  return TransformerStateSchema.parse(merged);
+  return decodeFieldwise(TransformerStateSchema, raw);
 }
 
 export function encodeTransformerState(state: TransformerState): URLSearchParams {
@@ -427,5 +420,56 @@ export function encodeTransformerState(state: TransformerState): URLSearchParams
   params.set('pf', state.pf.toFixed(2));
   params.set('pfk', state.kind);
   params.set('core', state.core);
+  return params;
+}
+
+/**
+ * Parse a machine chapter's state, keeping every valid field: a bad value
+ * falls back to its own default without resetting the rest of the link.
+ */
+function decodeFieldwise<T extends z.ZodRawShape>(
+  schema: z.ZodObject<T>,
+  raw: Record<string, unknown>
+): z.infer<z.ZodObject<T>> {
+  const whole = schema.safeParse(raw);
+  if (whole.success) return whole.data;
+  const merged: Record<string, unknown> = { ...schema.parse({}) };
+  for (const [key, value] of Object.entries(raw)) {
+    if (value === undefined || !(key in schema.shape)) continue;
+    const field = (schema.shape[key] as unknown as z.ZodType).safeParse(value);
+    if (field.success) merged[key] = field.data;
+  }
+  return schema.parse(merged);
+}
+
+export function decodeInductionState(params: URLSearchParams): InductionState {
+  return decodeFieldwise(InductionStateSchema, {
+    step: params.get('step') ?? undefined,
+    view: params.get('view') ?? undefined,
+    tl: num(params, 'tl'),
+    f: num(params, 'f'),
+    drive: params.get('drive') ?? undefined,
+    v: num(params, 'v'),
+    poles: num(params, 'p'),
+    r2: num(params, 'r2'),
+    start: params.get('start') ?? undefined,
+    soft: num(params, 'soft'),
+    phases: params.get('ph') ?? undefined,
+  });
+}
+
+export function encodeInductionState(state: InductionState): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('step', state.step);
+  params.set('view', state.view);
+  params.set('tl', String(state.tl));
+  params.set('f', String(state.f));
+  params.set('drive', state.drive);
+  params.set('v', String(state.v));
+  params.set('p', String(state.poles));
+  params.set('r2', state.r2.toFixed(2));
+  params.set('start', state.start);
+  params.set('soft', String(state.soft));
+  params.set('ph', state.phases);
   return params;
 }

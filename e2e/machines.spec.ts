@@ -22,7 +22,7 @@ test.describe('electrical machines: transformer chapter', () => {
   test('teaches without a quiz: no practice tools, no check-your-understanding tab', async ({
     page,
   }) => {
-    for (const path of ['/machines', '/machines/transformer']) {
+    for (const path of ['/machines', '/machines/transformer', '/machines/induction-motor']) {
       await page.goto(path);
       await expect(page.getByRole('button', { name: /Predict first/ })).toHaveCount(0);
       await expect(page.getByText('Check your understanding')).toHaveCount(0);
@@ -131,6 +131,124 @@ test.describe('electrical machines: transformer chapter', () => {
     await page.goto('/machines/transformer');
     await expect(page.getByText('แกนเหล็กแผ่นบาง (laminated core)')).toBeVisible();
     await expect(page.getByRole('tab', { name: /ดูของจริง/ })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+  });
+});
+
+test.describe('electrical machines: induction motor chapter', () => {
+  const tryIt = async (page: Page, title: string): Promise<void> => {
+    await page.locator('.machine-try li', { hasText: title }).getByRole('button').click();
+    await expect(page.locator('.machine-try-callout', { hasText: title })).toBeVisible();
+  };
+
+  test('opens on the running motor with the worked-example numbers', async ({ page }) => {
+    await page.goto('/machines/induction-motor');
+    await expect(
+      page.getByRole('img', { name: /Cutaway of a 4-pole squirrel-cage induction motor/ })
+    ).toBeVisible();
+    await expect(tile(page, 'Speed n')).toHaveText('1440 rpm');
+    await expect(tile(page, 'Slip s')).toHaveText('4.00 %');
+    await expect(tile(page, 'Stator current I1')).toHaveText('21.36 A');
+    await expect(tile(page, 'Torque T')).toHaveText('76.5 N·m');
+    await expect(page.getByText(/shown 100× slower than real time/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Predict first/ })).toHaveCount(0);
+    await expect(page.getByText('Check your understanding')).toHaveCount(0);
+  });
+
+  test('every Try this step produces what its text says', async ({ page }) => {
+    await page.goto('/machines/induction-motor');
+
+    await tryIt(page, 'Take the load off');
+    await expect(tile(page, 'Slip s')).toHaveText('0.00 %');
+    await expect(tile(page, 'Torque T')).toHaveText('0.0 N·m');
+    await expect(tile(page, 'Stator current I1')).toHaveText('6.09 A');
+    await expect(page.getByText(/riding with the field: slip shown 10× slower/)).toBeVisible();
+
+    await tryIt(page, 'Load it up');
+    await expect(tile(page, 'Speed n')).toHaveText('1340 rpm');
+    await expect(tile(page, 'Slip s')).toHaveText('10.70 %');
+    await expect(tile(page, 'Stator current I1')).toHaveText('47.39 A');
+    await expect(tile(page, 'Torque T')).toHaveText('150.0 N·m');
+
+    await tryIt(page, 'Double the rotor resistance');
+    await expect(tile(page, 'Slip s')).toHaveText('8.00 %');
+    await expect(page.getByRole('tab', { name: /Use it/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    const curve = page.getByRole('application', { name: /Torque against speed/ });
+    await expect(curve).toHaveAttribute('aria-label', /Breakdown torque 173\.3/);
+    await expect(page.locator('.machine-start-row', { hasText: 'Direct on line' })).toContainText(
+      '125.6 N·m'
+    );
+
+    await tryIt(page, 'Start it star-delta');
+    const sd = page.locator('.machine-start-row', { hasText: 'Star-delta' });
+    await expect(sd).toHaveClass(/is-active/);
+    await expect(sd).toContainText('33.8 A');
+    await expect(sd).toContainText('24.8 N·m');
+    await expect(sd).toContainText('too weak for the load');
+    await expect(page.locator('.machine-start-row', { hasText: 'Direct on line' })).toContainText(
+      '101.4 A'
+    );
+
+    await tryIt(page, 'Drive the shaft faster than the field');
+    await expect(tile(page, 'Speed n')).toHaveText('1560 rpm');
+    await expect(tile(page, 'Slip s')).toHaveText('−4.00 %');
+    await expect(tile(page, 'Air-gap power')).toHaveText('−14.41 kW');
+    await expect(tile(page, 'Reactive power taken in')).toHaveText('7.24 kvar');
+    await expect(page.getByRole('img', { name: /Power flow: .*−14\.41 kW across/ })).toBeVisible();
+  });
+
+  test('a load past the breakdown torque stalls the motor', async ({ page }) => {
+    await page.goto('/machines/induction-motor?tl=180');
+    await expect(tile(page, 'Speed n')).toHaveText('0 rpm');
+    await expect(tile(page, 'Stator current I1')).toHaveText('101.4 A');
+    await expect(page.getByText(/more torque than the motor's breakdown maximum/)).toBeVisible();
+  });
+
+  test('the field builder switches phases, and state lives in the URL', async ({ page }) => {
+    await page.goto('/machines/induction-motor?step=why');
+    await expect(page.getByRole('img', { name: /Phases on: A, B, C/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Phase B: on' }).click();
+    await expect(page.getByRole('button', { name: 'Phase B: off' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    await expect(page).toHaveURL(/ph=ac/);
+    await expect(page.getByText(/With one or two phases/)).toBeVisible();
+
+    await page.goto('/machines/induction-motor?p=5&r2=9&tl=100&f=60');
+    await expect(page.getByRole('radio', { name: '4 poles' })).toBeChecked();
+    await expect(page.getByRole('slider', { name: "Rotor resistance R2'" })).toHaveValue('0.4');
+    await expect(page.getByRole('slider', { name: 'Load torque (< 0: shaft driven)' })).toHaveValue(
+      '100'
+    );
+    await expect(page.getByText(/Above 50 Hz the drive cannot raise the voltage/)).toBeVisible();
+  });
+
+  test('the load line moves with the keyboard, and parts link across views', async ({ page }) => {
+    await page.goto('/machines/induction-motor');
+    const part = page.getByRole('button', { name: /Rotor cage bars/ });
+    await part.hover();
+    await expect(part).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('tab', { name: /Model it/ }).click();
+    await expect(page.getByRole('img', { name: /Per-phase equivalent circuit/ })).toBeVisible();
+    await page.getByRole('tab', { name: /Use it/ }).click();
+    const curve = page.getByRole('application', { name: /Torque against speed/ });
+    await curve.focus();
+    await page.keyboard.press('ArrowUp');
+    await expect(page).toHaveURL(/tl=81\.5/);
+    await expect(page).toHaveURL(/step=use/);
+  });
+
+  test('reads in Thai, with the English term at first use', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('signals-lab:lang', 'th'));
+    await page.goto('/machines/induction-motor');
+    await expect(page.getByText('แกนสเตเตอร์ (stator core)')).toBeVisible();
+    await expect(tile(page, 'สลิป s')).toHaveText('4.00 %');
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     ).toBe(true);

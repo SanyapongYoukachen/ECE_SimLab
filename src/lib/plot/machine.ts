@@ -857,3 +857,340 @@ export function drawDotsAlong(
   }
   ctx.restore();
 }
+
+// ---------------------------------------------------------------------------
+// Rotating machines, end view along the shaft. Angles are canvas angles
+// (radians, clockwise from 3 o'clock, since y points down).
+// ---------------------------------------------------------------------------
+
+/** A cast frame round the stator: shaded ring, cooling fins, and feet. */
+export function drawMotorFrame(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  rOuter: number,
+  rInner: number,
+  opts: { readonly fins?: number; readonly highlight?: boolean } = {}
+): void {
+  const fins = opts.fins ?? 28;
+  const draw = (): void => {
+    ctx.save();
+    // Feet, behind the frame.
+    ctx.fillStyle = theme.steelDark;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(c.x + side * rOuter * 0.45, c.y + rOuter * 0.72);
+      ctx.lineTo(c.x + side * rOuter * 0.95, c.y + rOuter * 1.08);
+      ctx.lineTo(c.x + side * rOuter * 0.3, c.y + rOuter * 1.08);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillRect(c.x - rOuter * 1.02, c.y + rOuter * 1.06, rOuter * 2.04, 5);
+    // Fins.
+    ctx.fillStyle = shade(theme.steelDark, 0.15);
+    for (let k = 0; k < fins; k++) {
+      const a = (k / fins) * Math.PI * 2;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(a);
+      ctx.fillRect(rOuter - 2, -2.2, 9, 4.4);
+      ctx.restore();
+    }
+    // Ring, lit from the top left.
+    const g = ctx.createLinearGradient(c.x - rOuter, c.y - rOuter, c.x + rOuter, c.y + rOuter);
+    g.addColorStop(0, shade(theme.steelDark, 0.35));
+    g.addColorStop(1, shade(theme.steelDark, -0.25));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rOuter, 0, Math.PI * 2);
+    ctx.arc(c.x, c.y, rInner, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    ctx.restore();
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+}
+
+/**
+ * The stator core seen end-on: the face of the top lamination, with open
+ * slots round the bore. Returns the radius of the slot centres.
+ */
+export function drawStatorCore(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  rOuter: number,
+  rBore: number,
+  slots: number,
+  opts: { readonly highlight?: boolean } = {}
+): number {
+  const slotDepth = (rOuter - rBore) * 0.46;
+  const slotR = rBore + slotDepth * 0.55;
+  const slotW = Math.min(((2 * Math.PI * rBore) / slots) * 0.5, slotDepth * 0.7);
+  const draw = (): void => {
+    ctx.save();
+    const g = ctx.createRadialGradient(
+      c.x - rOuter * 0.3,
+      c.y - rOuter * 0.3,
+      rBore * 0.4,
+      c.x,
+      c.y,
+      rOuter
+    );
+    g.addColorStop(0, shade(theme.steel, 0.35));
+    g.addColorStop(1, shade(theme.steel, -0.1));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rOuter, 0, Math.PI * 2);
+    ctx.arc(c.x, c.y, rBore, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    // Lamination edges, as faint rings: the core is a stack of sheets.
+    ctx.strokeStyle = withAlpha(
+      theme.steelDark.startsWith('#') ? theme.steelDark : '#5d6676',
+      0.25
+    );
+    ctx.lineWidth = 0.6;
+    for (let r = rBore + slotDepth + 3; r < rOuter - 1; r += 3) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Slots.
+    ctx.fillStyle = theme.surface;
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 0.8;
+    for (let k = 0; k < slots; k++) {
+      const a = (k / slots) * Math.PI * 2;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.roundRect(rBore - 1, -slotW / 2, slotDepth + 1, slotW, slotW / 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rOuter, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+  return slotR;
+}
+
+/**
+ * Current through a conductor seen end-on: ⊙ coming out of the page
+ * (dir > 0) or ⊗ going in (dir < 0). Size and strength show how much.
+ */
+export function drawCurrentSymbol(
+  ctx: CanvasRenderingContext2D,
+  at: Point,
+  r: number,
+  current: number,
+  color: string,
+  surface: string
+): void {
+  const mag = Math.min(1, Math.abs(current));
+  if (mag < 0.06) return;
+  const rr = r * (0.55 + 0.45 * mag);
+  ctx.save();
+  ctx.globalAlpha = 0.35 + 0.65 * mag;
+  ctx.fillStyle = surface;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.2, rr * 0.28);
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, rr, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (current > 0) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, rr * 0.32, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    const d = rr * 0.55;
+    ctx.beginPath();
+    ctx.moveTo(at.x - d, at.y - d);
+    ctx.lineTo(at.x + d, at.y + d);
+    ctx.moveTo(at.x + d, at.y - d);
+    ctx.lineTo(at.x - d, at.y + d);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * A rotor disc turned to `angle`: laminated steel face, a ring of
+ * conductor bars near the rim (a squirrel cage) and a keyed shaft. Returns
+ * the bar positions so their currents can be drawn on top.
+ */
+export function drawCageRotor(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  rOuter: number,
+  rShaft: number,
+  bars: number,
+  angle: number,
+  opts: {
+    readonly highlightCore?: boolean;
+    readonly highlightBars?: boolean;
+    readonly highlightShaft?: boolean;
+  } = {}
+): readonly Point[] {
+  const barR = rOuter * 0.84;
+  const barSize = Math.min(rOuter * 0.075, ((2 * Math.PI * barR) / bars) * 0.32);
+  const core = (): void => {
+    ctx.save();
+    const g = ctx.createRadialGradient(
+      c.x - rOuter * 0.35,
+      c.y - rOuter * 0.35,
+      2,
+      c.x,
+      c.y,
+      rOuter
+    );
+    g.addColorStop(0, shade(theme.steel, 0.4));
+    g.addColorStop(1, shade(theme.steel, -0.15));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rOuter, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // A painted index mark, so the rotor's turning (and slipping) shows.
+    ctx.strokeStyle = theme.text;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(c.x + Math.cos(angle) * rShaft * 1.6, c.y + Math.sin(angle) * rShaft * 1.6);
+    ctx.lineTo(c.x + Math.cos(angle) * rOuter * 0.62, c.y + Math.sin(angle) * rOuter * 0.62);
+    ctx.stroke();
+    ctx.restore();
+  };
+  if (opts.highlightCore) withGlow(ctx, theme.accent, core);
+  else core();
+
+  const points: Point[] = [];
+  const barFill = shade(theme.steel, 0.55);
+  const barsDraw = (): void => {
+    ctx.save();
+    // End ring, seen as a thin band at the bar radius.
+    ctx.strokeStyle = withAlpha(barFill.startsWith('#') ? barFill : '#d4d8de', 0.6);
+    ctx.lineWidth = barSize * 0.5;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, barR, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < bars; k++) {
+      const a = angle + (k / bars) * Math.PI * 2;
+      const p = { x: c.x + Math.cos(a) * barR, y: c.y + Math.sin(a) * barR };
+      points.push(p);
+      ctx.fillStyle = barFill;
+      ctx.strokeStyle = theme.steelDark;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, barSize, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  if (opts.highlightBars) withGlow(ctx, theme.accent, barsDraw);
+  else barsDraw();
+
+  const shaft = (): void => {
+    ctx.save();
+    const g = ctx.createRadialGradient(c.x - rShaft * 0.4, c.y - rShaft * 0.4, 0, c.x, c.y, rShaft);
+    g.addColorStop(0, shade(theme.steel, 0.7));
+    g.addColorStop(1, theme.steelDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rShaft, 0, Math.PI * 2);
+    ctx.fill();
+    // Keyway, turning with the shaft.
+    ctx.translate(c.x, c.y);
+    ctx.rotate(angle);
+    ctx.fillStyle = theme.steelDark;
+    ctx.fillRect(rShaft * 0.55, -rShaft * 0.18, rShaft * 0.45, rShaft * 0.36);
+    ctx.restore();
+  };
+  if (opts.highlightShaft) withGlow(ctx, theme.accent, shaft);
+  else shaft();
+  return points;
+}
+
+/**
+ * The rotating field in the air gap: alternating N and S regions round the
+ * bore, centred on `angle` (the N pole), for `poles` poles. Strength 0–1
+ * sets how strongly they are drawn; each region is labelled N or S.
+ */
+export function drawFieldBand(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  rInner: number,
+  rOuter: number,
+  poles: number,
+  angle: number,
+  strength: number,
+  opts: { readonly highlight?: boolean; readonly labels?: boolean } = {}
+): void {
+  const pitch = (2 * Math.PI) / poles;
+  ctx.save();
+  for (let k = 0; k < poles; k++) {
+    const mid = angle + k * pitch;
+    const north = k % 2 === 0;
+    const color = north ? theme.north : theme.south;
+    const g = ctx.createConicGradient(mid - pitch / 2, c.x, c.y);
+    const a = withAlpha(
+      color.startsWith('#') ? color : north ? '#cf3f35' : '#4d6b9a',
+      0.08 + 0.55 * strength
+    );
+    const z = withAlpha(color.startsWith('#') ? color : north ? '#cf3f35' : '#4d6b9a', 0);
+    g.addColorStop(0, z);
+    g.addColorStop(0.5 / poles, a);
+    g.addColorStop(1 / poles, z);
+    g.addColorStop(1, z);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rOuter, mid - pitch / 2, mid + pitch / 2);
+    ctx.arc(c.x, c.y, rInner, mid + pitch / 2, mid - pitch / 2, true);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (opts.highlight) {
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    for (const r of [rInner, rOuter]) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+  if (opts.labels !== false && strength > 0.05) {
+    const rl = (rInner + rOuter) / 2;
+    for (let k = 0; k < poles; k++) {
+      const mid = angle + k * pitch;
+      const north = k % 2 === 0;
+      ctx.save();
+      ctx.fillStyle = north ? theme.north : theme.south;
+      ctx.beginPath();
+      ctx.arc(c.x + Math.cos(mid) * rl, c.y + Math.sin(mid) * rl, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = machineFont(12, 'bold');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(north ? 'N' : 'S', c.x + Math.cos(mid) * rl, c.y + Math.sin(mid) * rl + 0.5);
+      ctx.restore();
+    }
+  }
+}

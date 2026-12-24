@@ -5,6 +5,7 @@ import { useMessages } from '@/lib/i18n';
 import { TopicNav } from '@/components/ui';
 import { MACHINE_TOPICS, topicPath } from '@/lib/topics';
 import { TransformerChapter } from './transformer/TransformerChapter';
+import { InductionChapter } from './induction/InductionChapter';
 
 /** The chapter comes from the page's URL (/machines/<chapter>); each keeps its own URL state. */
 export function MachinesModule({
@@ -26,6 +27,7 @@ export function MachinesModule({
         />
       )}
       {chapter === 'transformer' && <TransformerChapter />}
+      {chapter === 'induction' && <InductionChapter />}
     </div>
   );
 }
