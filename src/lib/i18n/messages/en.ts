@@ -236,7 +236,7 @@ export const en = {
         kicker: 'Module 9',
         title: 'Electrical machines',
         description:
-          'Cut open a transformer and watch the flux carry power from one coil to the other, then model it, test it and predict its regulation and efficiency.',
+          'Cut open a transformer and an induction motor and watch them work: flux carrying power between coils, a rotating field dragging a rotor round. Then model each one and use it.',
       },
     },
     footerUrl:
@@ -565,12 +565,14 @@ export const en = {
     },
     machines: {
       intro:
-        'This electrical machines simulator opens each machine up and sets it running: the transformer first, with its laminated core, windings and flux in motion. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
+        'This electrical machines simulator opens each machine up and sets it running: the transformer, with its laminated core, windings and flux in motion, then the induction motor, with its rotating field and squirrel-cage rotor. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
       points: [
         'Drag the windings of a transformer and see the turns ratio set the output voltage.',
         'Switch the supply to DC and see why a transformer needs a changing flux.',
         'Run the open-circuit and short-circuit tests and turn the readings into an equivalent circuit.',
         'Drag the operating point along the efficiency and regulation curves.',
+        'Build a rotating field from three phases, then load an induction motor and watch the slip grow.',
+        'Drag the load line across the torque–speed curve and compare direct-on-line, star-delta and soft starting.',
       ],
       concepts: [
         'Faraday’s law and E = 4.44 f N Φ',
@@ -579,6 +581,8 @@ export const en = {
         'Equivalent circuit and referral',
         'Open- and short-circuit tests',
         'Voltage regulation and efficiency',
+        'Rotating magnetic field and slip',
+        'Torque–speed curve and starting',
       ],
       faq: [
         {
@@ -588,6 +592,10 @@ export const en = {
         {
           q: 'What do the open-circuit and short-circuit tests measure?',
           a: 'The open-circuit test, at rated voltage with no load, measures core loss and gives the magnetising branch Rc and Xm. The short-circuit test, at rated current with a small voltage, measures copper loss and gives the series Req and Xeq.',
+        },
+        {
+          q: 'Why does an induction motor never reach synchronous speed?',
+          a: 'Its rotor currents are induced by the field sweeping past the rotor bars. At synchronous speed the bars would move with the field, nothing would be induced and there would be no torque, so under any load the rotor runs a little slower: that difference is the slip.',
         },
       ],
     },
@@ -1367,7 +1375,7 @@ export const en = {
   },
   machines: {
     chapters: 'Chapters',
-    chapterNames: { transformer: 'Transformer' },
+    chapterNames: { transformer: 'Transformer', induction: 'Induction motor' },
     path: {
       label: 'Learning path',
       steps: { see: 'See it', why: 'Why it works', model: 'Model it', use: 'Use it' },
@@ -1622,6 +1630,232 @@ export const en = {
           title: 'Switch the load to leading',
           look: 'the white point on the regulation curve, and V2.',
           why: 'A leading (capacitive) current flowing through the winding’s leakage reactance raises the voltage instead of dropping it. The regulation turns negative, −1.24 % at full load and 0.8 leading, and V2 under load rises above its 220 V no-load value.',
+        },
+      },
+    },
+    induction: {
+      machineTitle: (poles: number) =>
+        `Three-phase squirrel-cage induction motor · ${poles} poles · 380 V`,
+      rideSlow: (factor: string) =>
+        `riding with the field: slip shown ${factor}× slower than real time`,
+      rideNote: 'stator drawn plain: from here it whirls backwards',
+      stalledShort: 'STALLED: load above breakdown torque',
+      parts: {
+        frame: {
+          name: 'Frame',
+          body: 'The cast housing. Its fins carry heat away, and its feet bolt the motor down.',
+        },
+        stator: {
+          name: 'Stator core',
+          body: 'A stack of thin steel rings with slots round the inside. It guides the magnetic field across the air gap.',
+        },
+        winding: {
+          name: 'Stator winding (A, B, C)',
+          body: 'Copper coils in the slots, one set per phase. Fed with three-phase current, together they make a rotating magnetic field.',
+        },
+        field: {
+          name: 'Air gap and rotating field',
+          body: 'The narrow gap between stator and rotor. The N and S regions of the field turn round it at synchronous speed.',
+        },
+        cage: {
+          name: 'Rotor cage bars',
+          body: 'Aluminium bars joined by a ring at each end, like a squirrel cage. The field induces the currents that make the torque.',
+        },
+        rotor: {
+          name: 'Rotor core',
+          body: 'A stack of steel sheets that holds the bars and carries the field. No wires are connected to it.',
+        },
+        shaft: {
+          name: 'Shaft and bearings',
+          body: 'Carries the torque out to the load. The orange arrow is the torque on it.',
+        },
+      },
+      controls: {
+        view: { label: 'View', stator: 'From the stator', field: 'Ride with the field' },
+        load: 'Load torque (< 0: shaft driven)',
+        f: 'Supply frequency f',
+        drive: { label: 'Supply', vf: 'V/f drive', fixed: 'Fixed voltage' },
+        vfNote: (v: string) => `The drive sets the voltage to ${v} V: 380 V × f/50, up to 380 V.`,
+        v: 'Supply voltage (line)',
+        poles: 'Number of poles P',
+        polesOption: (n: number) => `${n} poles`,
+        r2: "Rotor resistance R2'",
+      },
+      numbers: {
+        speed: 'Speed n',
+        slip: 'Slip s',
+        current: 'Stator current I1',
+        torque: 'Torque T',
+        airGap: 'Air-gap power',
+        reactive: 'Reactive power taken in',
+      },
+      warnStalled: (t: string) =>
+        `The load needs more torque than the motor's breakdown maximum (${t} N·m), so it slows down past the peak and stalls, drawing its full starting current until it overheats.`,
+      warnOverspeed:
+        'The shaft is driven harder than the generating peak, so nothing holds the speed: the machine would run away.',
+      warnFieldWeak:
+        'Above 50 Hz the drive cannot raise the voltage any more, so V/f falls, the field weakens and the breakdown torque drops.',
+      live: {
+        running: (n: string, s: string, i: string, t: string) =>
+          `Speed ${n} rpm, slip ${s} percent, stator current ${i} amps, torque ${t} newton metres.`,
+        stalled: (i: string) => `Stalled: the rotor is at standstill, drawing ${i} amps.`,
+      },
+      aria: {
+        scene: (poles: number, n: string, s: string, i: string, t: string) =>
+          `Cutaway of a ${poles}-pole squirrel-cage induction motor seen along the shaft: frame, slotted stator with three-phase winding, air gap with the rotating N and S field, rotor with cage bars and shaft. Speed ${n} rpm, slip ${s} percent, stator current ${i} amps, torque ${t} newton metres.`,
+        builder: (on: string) =>
+          `Three stator coils 120 degrees apart and the field each makes, with their sum. Phases on: ${on}. Beside it the three phase currents over one cycle.`,
+        circuit: (s: string) =>
+          `Per-phase equivalent circuit at slip ${s}: supply, stator R1 and X1, magnetising reactance Xm, rotor X2 prime and R2 prime, and the load resistance R2 prime times (1 minus s) over s.`,
+        flow: (pin: string, pag: string, pconv: string) =>
+          `Power flow: ${pin} in, ${pag} across the air gap, ${pconv} at the shaft, with stator and rotor copper losses peeling off.`,
+        curve: (n: string, t: string, bd: string) =>
+          `Torque against speed from braking through motoring to generating, with stator current and a draggable load line. Operating point ${n} rpm, ${t} newton metres. Breakdown torque ${bd} newton metres. Use the arrow keys to change the load.`,
+      },
+      see: {
+        title: 'See it: a squirrel-cage motor, cut across',
+        intro:
+          'Cut through the middle of the most common motor in the world and look along the shaft. The outer ring, the stator, is fixed and carries three sets of copper windings, one for each phase. The inner drum, the rotor, has no wires connected to it at all: just aluminium bars joined at both ends, like a squirrel cage. Hover over or tap a part to find it.',
+        watch:
+          'The coloured circles in the stator slots are the A, B and C conductors: ⊙ means current coming towards you, ⊗ going away, and a bigger symbol means more current. Together they make the N and S regions that turn round the bore. The green symbols in the rotor bars are the currents the field induces there, and the orange arrow is the torque on the shaft.',
+      },
+      why: {
+        title: 'Why it works: a rotating field drags the rotor',
+        field:
+          'Three currents 120° apart in time, through three windings 120° apart in space, add up to one magnetic field of constant strength that turns round the stator. Build it yourself: switch on one phase and its field only pulses back and forth along its own axis. Add the other two and the three pulses add up to a field that turns.',
+        phasesLabel: 'Phases switched on',
+        phase: (name: string, on: boolean) => `Phase ${name}: ${on ? 'on' : 'off'}`,
+        three:
+          'All three on: the violet arrow keeps the same length, 1.5 times one phase’s peak, and turns once per cycle of the supply.',
+        fewer:
+          'With one or two phases the arrow changes length as it goes; with one phase it only pulses back and forth and never turns. A single-phase motor needs a trick, such as a second winding with a capacitor, to start.',
+        defs: {
+          ns: [
+            'ns',
+            'synchronous speed, the speed of the rotating field, in revolutions per minute (rpm)',
+          ],
+          f: ['f', 'supply frequency, in hertz (Hz): 50 Hz in Thailand'],
+          P: ['P', 'number of poles of the field: 2, 4, 6 …'],
+        },
+        nowNs: (f: number, poles: number, ns: string) =>
+          `Now: ns = 120 × ${f} / ${poles} = ${ns} rpm.`,
+        slip: 'The rotor turns a little slower than the field, and that difference, the slip, is what makes the motor work. Because the bars move more slowly than the field, the field sweeps across them, induces a voltage in them and drives current round the cage. Current in a magnetic field feels a force, and the force drags the rotor along after the field.',
+        nowSlip: (ns: string, n: string, s: string, fr: string) =>
+          `Now: s = (${ns} − ${n}) / ${ns} = ${s} %, so the rotor currents alternate at only ${fr} Hz.`,
+        noSlip:
+          'If the rotor ever caught up with the field there would be no relative motion: no induced voltage, no rotor current and no torque. So an induction motor always runs a little below synchronous speed, and the more load it carries, the more it slips. Switch the view to “Ride with the field” to watch the rotor slip back.',
+      },
+      builder: {
+        resultant: 'resultant field |B|',
+        currents: 'phase currents over one cycle',
+      },
+      model: {
+        title: 'Model it: a transformer whose secondary turns',
+        intro:
+          'An induction motor is a transformer whose secondary, the rotor cage, is short-circuited and free to turn: the stator is the primary. Its air gap makes the magnetising reactance Xm far smaller than a transformer’s, so the motor draws a sizeable magnetising current even with no load.',
+        transformerLink: 'Revisit the transformer chapter →',
+        split:
+          'The rotor’s induced voltage and its reactance both shrink with slip, so seen from the stator the rotor branch becomes R2′/s + jX2′. Split R2′/s into two parts: R2′ is the real heat in the bars, and the rest, R2′(1 − s)/s, is not a resistor at all: the power it seems to absorb is the mechanical power at the shaft.',
+        caption: 'per phase, rotor referred to the stator',
+        elements: {
+          winding: {
+            name: 'R1 and X1, the stator winding:',
+            body: 'the copper’s resistance (stator copper loss) and the leakage flux that does not cross the gap.',
+          },
+          field: {
+            name: 'Xm, the air-gap field:',
+            body: 'draws the current that magnetises the motor and sets up the rotating field.',
+          },
+          cage: {
+            name: 'R2′ and X2′, the rotor cage:',
+            body: 'the bars’ resistance (rotor copper loss) and their leakage, referred to the stator.',
+          },
+          shaft: {
+            name: 'R2′(1 − s)/s, the shaft:',
+            body: 'stands for the mechanical load. Its power is the power delivered at the shaft.',
+          },
+        },
+        flowTitle: 'Where the power goes',
+        flow: 'Power from the supply first loses a little as heat in the stator copper. The rest crosses the air gap. Of the air-gap power, the fraction s heats the rotor bars and the fraction 1 − s turns the shaft: at 4 % slip, 96 % becomes mechanical power. A motor running with a lot of slip wastes a lot of power in its rotor.',
+      },
+      flow: {
+        input: 'electrical in',
+        stator: 'stator copper',
+        gap: 'across the air gap',
+        rotor: 'rotor copper',
+        shaft: 'shaft',
+        ratio: (s: string, one: string) => `Pag : Prcu : Pconv = 1 : ${s} : ${one}`,
+        reverse: 'generating: power flows from the shaft back to the supply',
+      },
+      use: {
+        title: 'Use it: torque, starting and speed control',
+        curve:
+          'The torque–speed curve shows the whole machine at once. At standstill the motor gives its starting torque. As it speeds up, the torque rises to a maximum, the breakdown (pull-out) torque, then falls steeply to zero at synchronous speed. The motor settles where its curve crosses the load line. Drag the load line: past the breakdown torque the motor stalls.',
+        rotorR:
+          'More rotor resistance moves the peak towards standstill without changing its height. That raises the starting torque, but costs more slip, and more rotor loss, while running.',
+        startTitle: 'Starting',
+        start:
+          'Switched straight onto the supply (direct on line), a motor typically draws five to eight times its running current while it starts; this one draws about 4.7 times. Torque goes with the square of the voltage, so lowering the voltage to cut the current cuts the torque even more. Star-delta starting, for a motor whose windings run in delta, starts it in star, so each winding gets 1/√3 of its voltage and both the line current and the torque fall to one third. A soft starter raises the voltage gradually: at a fraction k of rated voltage the current is k times, and the torque k² times, the direct-on-line value. Notice that this motor’s starting torque, 74.3 N·m, is just below its full-load torque, so it could not start a constant full load even direct on line; a fan or pump, whose torque grows with speed, needs very little at standstill. Lower the load and compare.',
+        vfTitle: 'Speed control with V/f',
+        vf: 'To change speed, change the frequency: ns = 120f/P. A variable-frequency drive keeps the voltage in step with the frequency (V/f constant), so the flux, and the torque the motor can give, stay about the same. Above 50 Hz the drive cannot raise the voltage past the 380 V supply, so the flux weakens and the breakdown torque falls roughly as 1/f².',
+        regionsTitle: 'Generating and plugging',
+        regions:
+          'Drive the shaft faster than the field (s < 0) and the machine becomes a generator: real power flows back to the supply, but it still takes reactive power from the supply to magnetise itself, so it cannot run on its own. Turn the field against the rotation (s > 1), for example by swapping two supply leads, and it brakes hard: this is plugging, and all the power from both ends heats the rotor.',
+      },
+      curve: {
+        title: 'Torque and stator current against speed',
+        speed: 'speed n, rpm',
+        torqueAxis: 'T, N·m',
+        currentAxis: 'I1, A',
+        start: 'start',
+        breakdown: 'breakdown',
+        load: 'load',
+        ns: 'ns',
+        plugging: 'braking',
+        motoring: 'motor',
+        generating: 'generator',
+        ghost: "dashed: R2' = 0.40 Ω",
+        drag: 'Drag up or down on the chart to move the load line, or focus it and use the arrow keys.',
+      },
+      starting: {
+        method: 'Starting method',
+        dol: 'Direct on line',
+        stardelta: 'Star-delta',
+        soft: 'Soft starter',
+        softLevel: 'Soft-starter voltage',
+        current: 'Starting current',
+        torque: 'Starting torque',
+        running: 'Running current at full load',
+        load: 'Load torque',
+        times: (k: string) => `${k}× running`,
+        starts: 'starts the load',
+        stalls: 'too weak for the load',
+      },
+      try: {
+        noLoad: {
+          title: 'Take the load off',
+          look: 'the rotor in the “Ride with the field” view, and the slip and torque.',
+          why: 'With no load and no friction the rotor catches the field: the slip falls to zero, so the bars no longer move through the field, nothing is induced in them and the torque is zero, exactly what an unloaded motor needs. The stator still draws about 6.1 A to magnetise the machine. A real motor always slips a little, to cover its friction.',
+        },
+        loadUp: {
+          title: 'Load it up',
+          look: 'the speed, the slip and the rotor-bar currents.',
+          why: 'Raise the load to 150 N·m. The rotor slows to about 1340 rpm, so the slip grows to 10.7 %: the field now sweeps across the bars faster, more current is induced in them, and the torque rises until it matches the load. The stator current rises with it, to about 47 A.',
+        },
+        rotorR: {
+          title: 'Double the rotor resistance',
+          look: 'the peak of the torque–speed curve, compared with the dashed one.',
+          why: 'With R2′ doubled to 0.8 Ω the peak moves to twice the slip, s = 0.39, but stays at the same 173.3 N·m. The starting torque rises from 74.3 to about 126 N·m. At the same load the slip is exactly doubled, 8 % instead of 4 %: R2′/s, and so the whole circuit, is unchanged, but twice as much of the air-gap power now heats the rotor.',
+        },
+        starDelta: {
+          title: 'Start it star-delta',
+          look: 'the starting current and torque in the table.',
+          why: 'Starting in star cuts the line current from 101.4 A to 33.8 A, a third. But torque goes with the square of the winding voltage, so the starting torque also falls to a third, 24.8 N·m, far less than the 76.5 N·m load. Star-delta suits loads that need little torque to get going, such as fans and pumps.',
+        },
+        generate: {
+          title: 'Drive the shaft faster than the field',
+          look: 'the power-flow diagram, the speed and the reactive power.',
+          why: 'Driven at 1560 rpm, 4 % above synchronous speed, the slip is −4 %: the bars now overtake the field, the induced currents reverse and so does the torque. The air-gap power is −14.41 kW, flowing back to the supply. But the machine still takes 7.24 kvar of reactive power from the supply to keep itself magnetised.',
         },
       },
     },

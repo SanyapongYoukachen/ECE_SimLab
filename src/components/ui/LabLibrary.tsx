@@ -21,7 +21,12 @@ const MODULES: readonly {
   { key: 'sensors', category: 'devices', icon: 'sensor', tags: 'LDR · NTC · ADC' },
   { key: 'simulator', category: 'circuits', icon: 'circuit', tags: 'R₁R₄ = R₂R₃' },
   { key: 'actuators', category: 'devices', icon: 'motor', tags: 'PWM · Step · Relay' },
-  { key: 'machines', category: 'power', icon: 'machine', tags: 'Transformer · E = 4.44fNΦ' },
+  {
+    key: 'machines',
+    category: 'power',
+    icon: 'machine',
+    tags: 'Transformer · Induction motor · slip',
+  },
 ];
 const CATEGORIES: readonly Category[] = ['all', 'circuits', 'signals', 'devices', 'power'];
 

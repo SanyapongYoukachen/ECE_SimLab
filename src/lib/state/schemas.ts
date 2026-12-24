@@ -208,7 +208,7 @@ export const RelayStateSchema = z.object({
 export type RelayState = z.infer<typeof RelayStateSchema>;
 
 /** Electrical Machines: which chapter a topic page opens. */
-export const MachineChapterSchema = z.enum(['transformer']);
+export const MachineChapterSchema = z.enum(['transformer', 'induction']);
 export type MachineChapter = z.infer<typeof MachineChapterSchema>;
 
 /** The four stops of every machine chapter's learning path. */
@@ -229,6 +229,29 @@ export const TransformerStateSchema = z.object({
   core: z.enum(['laminated', 'solid']).default('laminated'),
 });
 export type TransformerState = z.infer<typeof TransformerStateSchema>;
+
+export const InductionStateSchema = z.object({
+  step: MachineStepSchema.default('see'),
+  /** Watch from the stator, or ride with the rotating field so slip shows. */
+  view: z.enum(['stator', 'field']).default('stator'),
+  /** Load torque, N·m; negative means the shaft is driven (generating). The default is s = 0.04. */
+  tl: z.number().min(-150).max(200).default(76.48),
+  f: z.number().min(10).max(75).default(50),
+  /** V/f drive (voltage follows frequency up to 50 Hz) or a fixed supply voltage. */
+  drive: z.enum(['vf', 'fixed']).default('vf'),
+  v: z.number().min(100).max(415).default(380),
+  poles: z.union([z.literal(2), z.literal(4), z.literal(6), z.literal(8)]).default(4),
+  r2: z.number().min(0.1).max(2).default(0.4),
+  start: z.enum(['dol', 'stardelta', 'soft']).default('dol'),
+  /** Soft-starter voltage, % of rated. */
+  soft: z.number().min(30).max(100).default(60),
+  /** Phases switched on in the field builder. */
+  phases: z
+    .string()
+    .regex(/^a?b?c?$/)
+    .default('abc'),
+});
+export type InductionState = z.infer<typeof InductionStateSchema>;
 
 /** Instructor lecture-mode flag: when true, prediction gates are skipped entirely. */
 export const PredictFlagSchema = z

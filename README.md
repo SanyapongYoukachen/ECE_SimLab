@@ -19,8 +19,10 @@ sensing modes — with animated current flow through every branch) ·
 becoming motion and switching, with a genuinely spinning rotor, a genuinely
 discrete-stepping rotor, and a relay whose load circuit visibly switches
 on) · **Electrical machines** (chapter by chapter, each machine cut open and
-running — the transformer first: flux in a laminated core, turns ratio,
-open- and short-circuit tests, regulation and efficiency).
+running — the transformer: flux in a laminated core, turns ratio,
+open- and short-circuit tests, regulation and efficiency; the induction
+motor: a rotating field built phase by phase, slip, power flow, the
+torque–speed curve, starting and V/f control).
 
 No backend, no database. Everything — including student answers to the
 prediction gate/check and the interaction log — lives in the browser (URL
@@ -51,12 +53,14 @@ src/
   lib/actuators/ pure TypeScript actuator math (DC motor steady-state, stepper
                  sequencing, relay pull-in/switching), same style
   lib/machines/  pure TypeScript machine models (transformer from its OC/SC tests:
-                 regulation, efficiency, core losses), same style
+                 regulation, efficiency, core losses; induction motor equivalent
+                 circuit, operating point, breakdown, starting), same style
   lib/plot/      canvas primitives: scales, axes, stems, lines, hit-testing, theme tokens,
                  plus a hand-drawn schematic kit (resistor, coil, battery, wires, current
                  arrows, animated current-flow dots) and a machine kit (laminated steel,
                  copper windings, flux arrows, shaft, bearing, torque arrow, meters,
-                 non-overlapping callouts)
+                 non-overlapping callouts; for rotating machines a finned frame,
+                 slotted stator, cage rotor, ⊙/⊗ current symbols and an N/S field band)
   lib/state/     Zod schemas + URL <-> state codecs + localStorage telemetry
   components/
     ui/          shared controls: PlotCanvas, AnimatedCanvas, Slider, SegmentedControl,
@@ -440,6 +444,23 @@ turns reproduce the tests exactly, and the flux follows Φmax = V/(4.44 f N)
 with a saturation warning above 1.8 T. DC is modelled as what it is: no
 changing flux, no EMF, and only the winding resistance limiting the
 current.
+
+**Induction motor** (`lib/machines/induction.ts`): the per-phase exact
+equivalent circuit of a 380 V, Y, 4-pole, 50 Hz motor (R1 = 0.5, X1 = 1,
+R2′ = 0.4, X2′ = 1, Xm = 35 Ω, core loss ignored). At s = 0.04 it gives
+1440 rpm, I1 = 21.36 A, pf 0.903, Pag = 12.01 kW and 76.5 N·m; at start
+101.4 A and 74.3 N·m; breakdown 173.3 N·m at s = 0.197 (by Thévenin); at
+s = −0.04, Pag = −14.41 kW while still absorbing 7.24 kvar. These are unit
+tests. The operating point is found by bisection on the stable side of the
+curve, between the generating and motoring peaks, so a load past either
+peak reports a stall or a run-away instead of a wrong answer. Reactances
+scale with f, and the V/f drive caps the voltage at 380 V above 50 Hz,
+which is why the breakdown torque falls there. The default load in the URL
+is 76.48 N·m, the torque that gives exactly s = 0.04. In the drawing the
+stator conductors carry the real phase currents, the field band turns at
+ns (shown 2f× slower) and the rotor at (1 − s)·ns; "Ride with the field"
+holds the field still and shows the rotor slipping back at s·ns, 10× slower
+than real.
 
 **Colour meanings** across the machine canvases: flux violet
 (`--plot-flux`), voltage blue, current green, torque orange, N pole red and
