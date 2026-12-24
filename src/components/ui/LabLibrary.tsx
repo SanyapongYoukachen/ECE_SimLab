@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { MESSAGES, useMessages, type Messages } from '@/lib/i18n';
 import { LabIcon, type LabIconName } from './LabIcon';
 
-type Category = 'all' | 'circuits' | 'signals' | 'devices';
+type Category = 'all' | 'circuits' | 'signals' | 'devices' | 'power';
 type ModuleKey = keyof Messages['landing']['modules'];
 const MODULES: readonly {
   key: ModuleKey;
@@ -21,8 +21,9 @@ const MODULES: readonly {
   { key: 'sensors', category: 'devices', icon: 'sensor', tags: 'LDR · NTC · ADC' },
   { key: 'simulator', category: 'circuits', icon: 'circuit', tags: 'R₁R₄ = R₂R₃' },
   { key: 'actuators', category: 'devices', icon: 'motor', tags: 'PWM · Step · Relay' },
+  { key: 'machines', category: 'power', icon: 'machine', tags: 'Transformer · E = 4.44fNΦ' },
 ];
-const CATEGORIES: readonly Category[] = ['all', 'circuits', 'signals', 'devices'];
+const CATEGORIES: readonly Category[] = ['all', 'circuits', 'signals', 'devices', 'power'];
 
 export function LabLibrary() {
   const m = useMessages();

@@ -26,7 +26,8 @@ export type SeoPage =
   | 'sensors'
   | 'simulator'
   | 'electronics'
-  | 'actuators';
+  | 'actuators'
+  | 'machines';
 
 interface PageSeo {
   readonly path: string;
@@ -46,7 +47,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
     path: '/',
     title: 'Free Circuit & Signal Simulators | ECE Labsim',
     description:
-      'Learn electrical engineering with 8 free interactive labs. Explore circuits, signals, sensors, electronics and actuators, with quizzes in English and Thai.',
+      'Learn electrical engineering with 9 free interactive labs: circuits, signals, sensors, electronics, actuators and electrical machines, in English and Thai.',
     keywords: [
       'circuit simulator',
       'online circuit simulator',
@@ -70,6 +71,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
       'Wheatstone bridge',
       'Semiconductor electronics',
       'Actuators',
+      'Electrical machines',
     ],
     priority: 1,
   },
@@ -264,6 +266,28 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
     ],
     priority: 0.9,
   },
+  machines: {
+    path: '/machines',
+    title: 'Electrical Machines Simulator: See Inside, Model, Use',
+    description:
+      'Interactive electrical machines for students: open each machine up and watch it run, see why it works, model it as a circuit and use it on its performance curves.',
+    keywords: [
+      'electrical machines simulator',
+      'transformer simulator',
+      'electrical machines',
+      'equivalent circuit',
+      'transformer tests',
+      'เครื่องจักรกลไฟฟ้า',
+      'หม้อแปลงไฟฟ้า',
+    ],
+    teaches: [
+      'Transformers',
+      'Equivalent circuits',
+      'Machine testing',
+      'Regulation and efficiency',
+    ],
+    priority: 0.9,
+  },
 };
 
 export const VERIFY_SEO = {
@@ -432,6 +456,7 @@ export function siteJsonLd(): Record<string, unknown>[] {
       'sensors',
       'simulator',
       'actuators',
+      'machines',
     ] as const
   ).map((page, i) => ({
     '@type': 'ListItem',

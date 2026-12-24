@@ -15,6 +15,16 @@ export interface PlotTheme {
   readonly surface: string;
   readonly text: string;
   readonly danger: string;
+  /** Machines: magnetic flux, magnet poles and the two materials. */
+  readonly flux: string;
+  readonly north: string;
+  readonly south: string;
+  readonly steel: string;
+  readonly steelDark: string;
+  readonly copper: string;
+  readonly copperDark: string;
+  /** The UI accent: marks whatever part the student is pointing at. */
+  readonly accent: string;
 }
 
 const FALLBACK: PlotTheme = {
@@ -27,6 +37,14 @@ const FALLBACK: PlotTheme = {
   surface: '#ffffff',
   text: '#1b1f27',
   danger: '#c0553f',
+  flux: '#7c3aed',
+  north: '#cf3f35',
+  south: '#4d6b9a',
+  steel: '#a3abb9',
+  steelDark: '#5d6676',
+  copper: '#c07a33',
+  copperDark: '#7f4a17',
+  accent: '#087d72',
 };
 
 function cssVar(styles: CSSStyleDeclaration, name: string, fallback: string): string {
@@ -48,5 +66,13 @@ export function readPlotTheme(): PlotTheme {
     surface: cssVar(styles, '--surface', FALLBACK.surface),
     text: cssVar(styles, '--plot-text', FALLBACK.text),
     danger: cssVar(styles, '--plot-danger', FALLBACK.danger),
+    flux: cssVar(styles, '--plot-flux', FALLBACK.flux),
+    north: cssVar(styles, '--pole-north', FALLBACK.north),
+    south: cssVar(styles, '--pole-south', FALLBACK.south),
+    steel: cssVar(styles, '--machine-steel', FALLBACK.steel),
+    steelDark: cssVar(styles, '--machine-steel-dark', FALLBACK.steelDark),
+    copper: cssVar(styles, '--machine-copper', FALLBACK.copper),
+    copperDark: cssVar(styles, '--machine-copper-dark', FALLBACK.copperDark),
+    accent: cssVar(styles, '--accent', FALLBACK.accent),
   };
 }

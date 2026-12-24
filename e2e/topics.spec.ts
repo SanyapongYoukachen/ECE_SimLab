@@ -21,16 +21,18 @@ test.describe('topic pages', () => {
     });
 
     // Actuator sections were `?tab=`; every other module's were `?mode=`.
+    // Machines was born with topic pages, so it has no old links to redirect.
     const key = topic.module === 'actuators' ? 'tab' : 'mode';
-    test(`/${topic.module}?${key}=${topic.mode} redirects to ${path}`, async ({ request }) => {
-      const res = await request.get(`/${topic.module}?${key}=${topic.mode}`, { maxRedirects: 0 });
-      expect(res.status()).toBe(308);
-      expect(res.headers()['location']).toContain(path);
-    });
+    if (topic.module !== 'machines')
+      test(`/${topic.module}?${key}=${topic.mode} redirects to ${path}`, async ({ request }) => {
+        const res = await request.get(`/${topic.module}?${key}=${topic.mode}`, { maxRedirects: 0 });
+        expect(res.status()).toBe(308);
+        expect(res.headers()['location']).toContain(path);
+      });
   }
 
   test('hub pages link to every topic, and unknown topics are 404', async ({ request }) => {
-    for (const hub of ['ac', 'circuits', 'electronics', 'actuators'] as const) {
+    for (const hub of ['ac', 'circuits', 'electronics', 'actuators', 'machines'] as const) {
       const html = await (await request.get(`/${hub}`)).text();
       for (const t of allTopics().filter((x) => x.module === hub)) {
         expect(html).toContain(`href="${topicPath(t)}"`);

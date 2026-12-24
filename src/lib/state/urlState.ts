@@ -23,6 +23,8 @@ import {
   type SensorsState,
   type ElectronicsState,
   type StepperState,
+  TransformerStateSchema,
+  type TransformerState,
   type WheatstoneState,
 } from './schemas';
 
@@ -384,5 +386,46 @@ export function encodeRelayState(state: RelayState): URLSearchParams {
   params.set('pi', state.pullInCurrent.toFixed(1));
   params.set('lv', state.loadVoltage.toFixed(2));
   params.set('lr', state.loadResistance.toFixed(1));
+  return params;
+}
+
+export function decodeTransformerState(params: URLSearchParams): TransformerState {
+  const raw = {
+    step: params.get('step') ?? undefined,
+    bench: params.get('bench') ?? undefined,
+    source: params.get('src') ?? undefined,
+    n1: num(params, 'n1'),
+    n2: num(params, 'n2'),
+    f: num(params, 'f'),
+    load: num(params, 'load'),
+    pf: num(params, 'pf'),
+    kind: params.get('pfk') ?? undefined,
+    core: params.get('core') ?? undefined,
+  };
+  const result = TransformerStateSchema.safeParse(raw);
+  if (result.success) return result.data;
+  // Keep every valid field; only the bad ones fall back to their defaults.
+  const fallback = TransformerStateSchema.parse({});
+  const shape = TransformerStateSchema.shape;
+  const merged: Record<string, unknown> = { ...fallback };
+  for (const [key, value] of Object.entries(raw)) {
+    const field = shape[key as keyof typeof shape].safeParse(value);
+    if (field.success && value !== undefined) merged[key] = field.data;
+  }
+  return TransformerStateSchema.parse(merged);
+}
+
+export function encodeTransformerState(state: TransformerState): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('step', state.step);
+  params.set('bench', state.bench);
+  params.set('src', state.source);
+  params.set('n1', String(state.n1));
+  params.set('n2', String(state.n2));
+  params.set('f', String(state.f));
+  params.set('load', String(state.load));
+  params.set('pf', state.pf.toFixed(2));
+  params.set('pfk', state.kind);
+  params.set('core', state.core);
   return params;
 }
