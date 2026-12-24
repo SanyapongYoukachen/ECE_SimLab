@@ -23,7 +23,10 @@ induction motor: a rotating field built phase by phase, slip, power flow,
 the torque–speed curve, starting and V/f control; the DC machine: the
 commutator, Ea = kΦω and T = kΦIa, shunt, series and compound fields, motor
 and generator, starting, field weakening and PWM; the stepping motor: drive
-sequences, the torque–angle curve and the pull-out curve).
+sequences, the torque–angle curve and the pull-out curve; the synchronous
+machine: a DC-excited rotor locked to the rotating field, the power–angle
+curve and pull-out, salient poles, a draggable phasor diagram, V-curves and
+lamp-method synchronising to the grid).
 
 No backend, no database. Everything — including student answers to the
 prediction gate/check and the interaction log — lives in the browser (URL
@@ -55,7 +58,8 @@ src/
   lib/machines/  pure TypeScript machine models (transformer from its OC/SC tests:
                  regulation, efficiency, core losses; induction motor equivalent
                  circuit, operating point, breakdown, starting; DC machine with
-                 four field connections; two-phase stepping motor), same style
+                 four field connections; two-phase stepping motor; synchronous
+                 machine, round and salient rotor, grid synchronising), same style
   lib/plot/      canvas primitives: scales, axes, stems, lines, hit-testing, theme tokens,
                  plus a hand-drawn schematic kit (resistor, coil, battery, wires, current
                  arrows, animated current-flow dots) and a machine kit (laminated steel,
@@ -456,6 +460,23 @@ torque with step rate comes from each phase's R–L rise (τ = 2 ms) under a
 fast-decay driver: pull-out = Th × the mean current while on, as a fraction
 of V/R. Old `?step=full|half` links from the actuator page still set the
 drive mode.
+
+**Synchronous machine** (`lib/machines/synchronous.ts`): per unit, on the
+grid (V = 1 pu = 220 V phase, 50 Hz), Xs = 1.2 pu, Ra = 0. The generator
+convention E = V + I·(Ra + jXs) gives E and δ for a current and power factor
+(`emfForCurrent`) or, given the shaft power and the field, the stable load
+angle from P = (E·V/Xs)·sin δ and the current, Q and the excitation
+(`operate`); past the peak of the curve it reports loss of synchronism. A
+salient rotor uses two-reaction theory with Xd = 1.2 and Xq = 0.8 pu
+(`solveSalientAt`, `operateSalient`), whose power curve adds the
+reluctance term (V²/2)(1/Xq − 1/Xd)·sin 2δ. The synchronising panel is the
+dark-lamp connection: each lamp sees the difference between a grid phase and
+the same machine phase, so with the right sequence all three go dark
+together when the two are in phase; `checkSync` tests voltage (5 %),
+frequency (0.2 Hz), sequence and phase (10°) and gives the surge as the
+worst lamp voltage over X″d = 0.2 pu. In the scene the rotor follows a
+damped spring towards the solved δ, so a change of load makes it hunt
+before it settles.
 
 **Colour meanings** across the machine canvases: flux violet
 (`--plot-flux`), voltage blue, current green, torque orange, N pole red and

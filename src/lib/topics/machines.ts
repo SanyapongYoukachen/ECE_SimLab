@@ -977,4 +977,204 @@ export const MACHINE_TOPICS: readonly Topic<MachineChapter>[] = [
       },
     },
   },
+  {
+    module: 'machines',
+    slug: 'synchronous-machine',
+    mode: 'synchronous',
+    seo: {
+      title: 'Synchronous Machine Simulator — Load Angle & V-Curves',
+      description:
+        'Interactive synchronous generator and motor: watch the DC rotor lock to the rotating field, drag the phasor diagram, read the V-curves and synchronise to the grid.',
+      keywords: [
+        'synchronous machine simulator',
+        'synchronous generator',
+        'synchronous motor',
+        'load angle power angle curve',
+        'synchronous machine phasor diagram',
+        'V-curves excitation',
+        'synchronising to the grid',
+        'dark lamp method',
+        'เครื่องกำเนิดไฟฟ้าซิงโครนัส',
+        'มอเตอร์ซิงโครนัส',
+        'มุมโหลด',
+        'การขนานเครื่องกำเนิดไฟฟ้า',
+      ],
+      teaches: [
+        'Synchronous machine construction: DC field, slip rings',
+        'Synchronous speed and the locked rotor',
+        'Power–angle curve and loss of synchronism',
+        'Salient poles and reluctance power',
+        'Equivalent circuit and phasor diagram, E = V + jXs·I',
+        'Excitation, reactive power and V-curves',
+        'Synchronising to the grid with lamps',
+      ],
+    },
+    text: {
+      en: {
+        nav: 'Synchronous machine',
+        h1: 'The synchronous machine: load angle, excitation and the grid',
+        lead: 'Lock a DC-excited rotor to a rotating field, stretch the magnetic spring between them, drag the phasor diagram, and close the breaker to put a generator on the grid.',
+        card: 'The locked rotor and slip rings, the power–angle curve and pull-out, salient poles, E = V + jXs·I, excitation and V-curves, and synchronising with lamps.',
+        sections: [
+          {
+            heading: 'How a synchronous machine is built',
+            body: [
+              'The stator is the same as an induction motor’s: a laminated core with a three-phase winding, the armature. Its currents make a field that turns at synchronous speed. The rotor is an electromagnet fed with direct current through two slip rings, so its poles are fixed on the iron.',
+              'The rotor’s poles lock to the stator’s rotating field, so the machine turns at exactly synchronous speed whatever the load, with no slip. Fast turbo-generators use a round (cylindrical) rotor with two or four poles; slow hydro generators use many salient poles.',
+            ],
+            formulas: ['ns = 120 · f / P   (rpm; f in Hz, P = number of poles)'],
+          },
+          {
+            heading: 'The load angle and the power–angle curve',
+            body: [
+              'The stator and rotor fields pull on each other like a spring. As a generator, the turbine pushes the rotor ahead of the stator field by the load angle δ; as a motor, the load holds it behind. The power carried rises with sin δ.',
+              'The pull is strongest at δ = 90°. Beyond it no steady angle can carry the power, so the rotor slips poles and the machine loses synchronism. The peak, E·V/Xs, is the steady-state stability limit; a stronger field raises it.',
+            ],
+            formulas: ['P = (E · V / Xs) · sin δ', 'Pmax = E · V / Xs   (at δ = 90°)'],
+          },
+          {
+            heading: 'Salient poles and reluctance power',
+            body: [
+              'Under a salient pole the air gap is narrow; between poles it is wide. The reactance along the poles, Xd, is larger than across them, Xq. The rotor would line up with the stator field even with no field current, which adds a reluctance term in sin 2δ.',
+            ],
+            formulas: ['P = (E·V / Xd)·sin δ + (V² / 2)·(1/Xq − 1/Xd)·sin 2δ'],
+          },
+          {
+            heading: 'Equivalent circuit and phasor diagram',
+            body: [
+              'Per phase, the machine is the EMF E behind the synchronous reactance Xs and a small resistance Ra. Xs lumps together the winding’s leakage and armature reaction, the effect of the stator current’s own field.',
+              'For a generator with the current I flowing out, E = V + I·(Ra + jXs). On the grid V is fixed, so the field current sets the length of E and the shaft power sets its angle.',
+            ],
+            formulas: ['E = V + I · (Ra + jXs)   (generator)', 'E = V − I · (Ra + jXs)   (motor)'],
+          },
+          {
+            heading: 'Excitation, reactive power and synchronising',
+            body: [
+              'With P fixed by the shaft, the field current decides the reactive power. A V-curve plots armature current against field current: the minimum is at unity power factor. The excitation can be under, normal or over.',
+              'To connect a generator to a live grid, its voltage, frequency, phase sequence and phase angle must all match the grid’s at the instant the breaker closes. With the dark-lamp method a lamp across each breaker pole goes dark when the two are in step.',
+            ],
+            bullets: [
+              'Under-excited: E small, current leading, the machine absorbs reactive power; δ is large.',
+              'Normally excited: unity power factor, the least current for this power.',
+              'Over-excited: E large, current lagging (generator), the machine supplies reactive power.',
+            ],
+          },
+        ],
+        example: {
+          heading: 'Worked example: a 4-pole generator on a 50 Hz grid',
+          steps: [
+            'A 4-pole generator on a 50 Hz grid runs at ns = 120 × 50 / 4 = 1500 rpm. Take V = 1 pu (220 V per phase) and Xs = 0.9 pu, Ra ≈ 0.',
+            'It delivers rated current, I = 1 pu, at 0.9 power factor lagging: I = 0.9 − j0.436 pu. The drop is jXs·I = j0.9 × (0.9 − j0.436) = 0.392 + j0.810 pu.',
+            'E = V + jXs·I = 1.392 + j0.810, so E = 1.611 pu at δ = 30.2°, about 354 V per phase. Check: (1.611 × 1 / 0.9) × sin 30.2° = 0.90 pu = P.',
+            'The most this field can carry is E·V/Xs = 1.611 / 0.9 = 1.79 pu, so the machine runs at half its stability limit.',
+            'Lower the field at the same 0.9 pu power until the power factor is unity: E = √(1² + 0.81²) = 1.287 pu, δ = 39.0°, and the current falls to its minimum, 0.9 pu. The angle grows as the field weakens.',
+          ],
+        },
+        mistakes: [
+          'Thinking more field current gives more real power. On the grid it changes the reactive power; real power comes from the shaft.',
+          'Pushing the load angle past 90°. The steady-state limit is the peak of the power–angle curve; real machines run well below it.',
+          'Confusing slip rings with a commutator. Slip rings are whole rings that feed DC straight to the rotor; a commutator is segmented and switches the coils.',
+          'Closing the breaker when the lamps are bright. Bright lamps mean the voltages are out of step, and the surge can damage the machine.',
+        ],
+        faq: [
+          {
+            q: 'Why does a synchronous motor have no slip?',
+            a: 'Its rotor is magnetised by DC, not by induced current, so it needs no speed difference to make torque. It locks to the rotating field and turns at exactly 120·f/P.',
+          },
+          {
+            q: 'What does over-excited mean?',
+            a: 'The field current is more than needed for unity power factor. The EMF E is larger than V, and the machine supplies reactive power to the grid. Under-excited is the opposite.',
+          },
+          {
+            q: 'Why can a synchronous motor not start by itself?',
+            a: 'At standstill the stator field sweeps past the rotor poles, so the pull on them changes direction every half cycle, 100 times a second at 50 Hz: far too fast for the heavy rotor to follow. Most motors have a damper (cage) winding to start as an induction motor, then the field is switched on near synchronous speed.',
+          },
+        ],
+      },
+      th: {
+        nav: 'เครื่องจักรกลไฟฟ้าซิงโครนัส',
+        h1: 'เครื่องจักรซิงโครนัส: มุมโหลด การกระตุ้น และการขนานเข้าระบบ',
+        lead: 'ล็อกโรเตอร์ที่กระตุ้นด้วยไฟตรงเข้ากับสนามหมุน ยืดสปริงแม่เหล็กระหว่างทั้งสอง ลากแผนภาพเฟเซอร์ แล้วสับเบรกเกอร์เพื่อขนานเครื่องกำเนิดไฟฟ้าเข้าระบบ',
+        card: 'โรเตอร์ที่ล็อกกับสนามและสลิปริง กราฟกำลังกับมุมโหลดและการหลุดซิงโครนัส ขั้วยื่น E = V + jXs·I การกระตุ้นกับเส้นโค้งรูปตัววี และการขนานเครื่องด้วยหลอดไฟ',
+        sections: [
+          {
+            heading: 'โครงสร้างของเครื่องจักรซิงโครนัส',
+            body: [
+              'สเตเตอร์เหมือนของมอเตอร์เหนี่ยวนำ คือแกนเหล็กแผ่นบางซ้อนกันพร้อมขดลวดสามเฟส เรียกว่าอาร์เมเจอร์ (armature) กระแสในขดนี้สร้างสนามที่หมุนด้วยความเร็วซิงโครนัส ส่วนโรเตอร์เป็นแม่เหล็กไฟฟ้าที่ป้อนไฟตรงผ่านสลิปริง (slip rings) สองวง ขั้วของมันจึงอยู่กับที่บนเนื้อเหล็ก',
+              'ขั้วโรเตอร์ล็อกกับสนามหมุนของสเตเตอร์ เครื่องจึงหมุนที่ความเร็วซิงโครนัสพอดีไม่ว่าโหลดเท่าใด ไม่มีสลิป เครื่องกำเนิดกังหันไอน้ำที่หมุนเร็วใช้โรเตอร์ทรงกระบอก (round rotor) สองหรือสี่ขั้ว ส่วนเครื่องกำเนิดพลังน้ำที่หมุนช้าใช้ขั้วยื่น (salient poles) จำนวนมาก',
+            ],
+            formulas: ['ns = 120 · f / P   (rpm; f หน่วย Hz, P = จำนวนขั้ว)'],
+          },
+          {
+            heading: 'มุมโหลดและกราฟกำลังกับมุม',
+            body: [
+              'สนามสเตเตอร์กับสนามโรเตอร์ดึงกันไว้เหมือนสปริง เมื่อเป็นเครื่องกำเนิด กังหันดันโรเตอร์ให้นำหน้าสนามสเตเตอร์เป็นมุมโหลด (load angle) δ เมื่อเป็นมอเตอร์ โหลดรั้งโรเตอร์ให้ตามหลัง กำลังที่ส่งได้เพิ่มตาม sin δ',
+              'แรงดึงแรงที่สุดที่ δ = 90° ถ้าเลยจากนั้นจะไม่มีมุมคงที่ใดส่งกำลังนั้นได้ โรเตอร์จึงลื่นข้ามขั้วและเครื่องหลุดซิงโครนัส (loses synchronism) ยอด E·V/Xs คือขีดจำกัดเสถียรภาพสภาวะคงตัว (steady-state stability limit) สนามที่แรงขึ้นจะยกยอดนี้ให้สูงขึ้น',
+            ],
+            formulas: ['P = (E · V / Xs) · sin δ', 'Pmax = E · V / Xs   (ที่ δ = 90°)'],
+          },
+          {
+            heading: 'ขั้วยื่นและกำลังรีลักแตนซ์',
+            body: [
+              'ใต้ขั้วยื่น ช่องอากาศแคบ ระหว่างขั้ว ช่องอากาศกว้าง รีแอกแตนซ์ตามแนวขั้ว Xd จึงมากกว่ารีแอกแตนซ์ขวางขั้ว Xq โรเตอร์อยากเรียงตัวตามสนามสเตเตอร์แม้ไม่มีกระแสสนาม ทำให้เกิดพจน์รีลักแตนซ์ (reluctance) ที่เป็น sin 2δ เพิ่มเข้ามา',
+            ],
+            formulas: ['P = (E·V / Xd)·sin δ + (V² / 2)·(1/Xq − 1/Xd)·sin 2δ'],
+          },
+          {
+            heading: 'วงจรสมมูลและแผนภาพเฟเซอร์',
+            body: [
+              'คิดทีละเฟส เครื่องคือ EMF E อยู่หลังรีแอกแตนซ์ซิงโครนัส (synchronous reactance) Xs และความต้านทานเล็ก ๆ Ra โดย Xs รวมรีแอกแตนซ์รั่วของขดลวดกับปฏิกิริยาอาร์เมเจอร์ (armature reaction) ซึ่งคือผลจากสนามของกระแสสเตเตอร์เอง',
+              'สำหรับเครื่องกำเนิดที่กระแส I ไหลออก E = V + I·(Ra + jXs) เมื่อต่อกับระบบ V คงที่ กระแสสนามจึงกำหนดความยาวของ E และกำลังที่เพลากำหนดมุมของมัน',
+            ],
+            formulas: [
+              'E = V + I · (Ra + jXs)   (เครื่องกำเนิด)',
+              'E = V − I · (Ra + jXs)   (มอเตอร์)',
+            ],
+          },
+          {
+            heading: 'การกระตุ้น กำลังรีแอกทีฟ และการขนานเครื่อง',
+            body: [
+              'เมื่อเพลากำหนด P ไว้แล้ว กระแสสนามจะเป็นตัวตัดสินกำลังรีแอกทีฟ เส้นโค้งรูปตัววี (V-curve) คือกราฟกระแสอาร์เมเจอร์เทียบกับกระแสสนาม จุดต่ำสุดอยู่ที่ตัวประกอบกำลังเท่ากับหนึ่ง การกระตุ้น (excitation) แบ่งได้เป็นต่ำ ปกติ และเกิน',
+              'การขนานเครื่องกำเนิดเข้ากับระบบที่มีไฟ ต้องให้แรงดัน ความถี่ ลำดับเฟส และมุมเฟสตรงกับของระบบในขณะที่สับเบรกเกอร์ วิธีหลอดมืด (dark-lamp method) ใช้หลอดไฟคร่อมเบรกเกอร์แต่ละขั้ว หลอดจะดับเมื่อทั้งสองตรงจังหวะกัน',
+            ],
+            bullets: [
+              'กระตุ้นต่ำ: E น้อย กระแสนำหน้า เครื่องดูดกำลังรีแอกทีฟ และ δ กว้าง',
+              'กระตุ้นปกติ: ตัวประกอบกำลังเท่ากับหนึ่ง กระแสน้อยที่สุดสำหรับกำลังนี้',
+              'กระตุ้นเกิน: E มาก กระแสล้าหลัง (เครื่องกำเนิด) เครื่องจ่ายกำลังรีแอกทีฟ',
+            ],
+          },
+        ],
+        example: {
+          heading: 'ตัวอย่าง: เครื่องกำเนิด 4 ขั้วบนระบบ 50 Hz',
+          steps: [
+            'เครื่องกำเนิด 4 ขั้วบนระบบ 50 Hz หมุนที่ ns = 120 × 50 / 4 = 1500 rpm ให้ V = 1 pu (220 V ต่อเฟส) Xs = 0.9 pu และ Ra ≈ 0',
+            'เครื่องจ่ายกระแสพิกัด I = 1 pu ที่ตัวประกอบกำลัง 0.9 ล้าหลัง: I = 0.9 − j0.436 pu แรงดันตก jXs·I = j0.9 × (0.9 − j0.436) = 0.392 + j0.810 pu',
+            'E = V + jXs·I = 1.392 + j0.810 ดังนั้น E = 1.611 pu ที่ δ = 30.2° ประมาณ 354 V ต่อเฟส ตรวจสอบ: (1.611 × 1 / 0.9) × sin 30.2° = 0.90 pu = P',
+            'สนามขนาดนี้ส่งกำลังได้มากสุด E·V/Xs = 1.611 / 0.9 = 1.79 pu เครื่องจึงทำงานที่ประมาณครึ่งหนึ่งของขีดจำกัดเสถียรภาพ',
+            'ลดสนามลงที่กำลังเท่าเดิม 0.9 pu จนตัวประกอบกำลังเท่ากับหนึ่ง: E = √(1² + 0.81²) = 1.287 pu, δ = 39.0° และกระแสลดลงต่ำสุดที่ 0.9 pu มุมโหลดกว้างขึ้นเมื่อสนามอ่อนลง',
+          ],
+        },
+        mistakes: [
+          'คิดว่าเพิ่มกระแสสนามแล้วได้กำลังจริงมากขึ้น เมื่อต่อกับระบบ สนามเปลี่ยนกำลังรีแอกทีฟ ส่วนกำลังจริงมาจากเพลา',
+          'ดันมุมโหลดให้เลย 90° ขีดจำกัดสภาวะคงตัวคือยอดของกราฟกำลังกับมุม เครื่องจริงทำงานต่ำกว่านั้นมาก',
+          'สับสนสลิปริงกับคอมมิวเทเตอร์ สลิปริงเป็นวงเต็มที่ป้อนไฟตรงเข้าโรเตอร์ตรง ๆ ส่วนคอมมิวเทเตอร์แบ่งเป็นซี่และสลับขดลวด',
+          'สับเบรกเกอร์ตอนที่หลอดสว่าง หลอดสว่างแปลว่าแรงดันไม่ตรงจังหวะ กระแสกระชากอาจทำให้เครื่องเสียหาย',
+        ],
+        faq: [
+          {
+            q: 'ทำไมมอเตอร์ซิงโครนัสจึงไม่มีสลิป',
+            a: 'โรเตอร์ถูกทำให้เป็นแม่เหล็กด้วยไฟตรง ไม่ได้อาศัยกระแสเหนี่ยวนำ จึงไม่ต้องมีผลต่างความเร็วเพื่อสร้างแรงบิด มันล็อกกับสนามหมุนและหมุนที่ 120·f/P พอดี',
+          },
+          {
+            q: 'กระตุ้นเกินหมายความว่าอะไร',
+            a: 'กระแสสนามมากกว่าที่ต้องใช้ให้ตัวประกอบกำลังเท่ากับหนึ่ง EMF E จึงสูงกว่า V และเครื่องจ่ายกำลังรีแอกทีฟเข้าระบบ กระตุ้นต่ำคือกรณีตรงข้าม',
+          },
+          {
+            q: 'ทำไมมอเตอร์ซิงโครนัสจึงสตาร์ตเองไม่ได้',
+            a: 'ตอนหยุดนิ่ง สนามสเตเตอร์กวาดผ่านขั้วโรเตอร์ แรงดึงจึงกลับทิศทุกครึ่งไซเคิล คือ 100 ครั้งต่อวินาทีที่ 50 Hz เร็วเกินกว่าโรเตอร์ที่หนักจะตามทัน มอเตอร์ส่วนใหญ่จึงมีขดลวดแดมเปอร์ (แบบกรงกระรอก) เพื่อสตาร์ตแบบมอเตอร์เหนี่ยวนำ แล้วจึงจ่ายสนามเมื่อใกล้ความเร็วซิงโครนัส',
+          },
+        ],
+      },
+    },
+  },
 ];

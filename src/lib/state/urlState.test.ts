@@ -3,12 +3,19 @@ import { solveWheatstoneBridge } from '@/lib/circuits/wheatstone';
 import {
   decodeDcState,
   decodeStepperState,
+  decodeSynchronousState,
   decodeWheatstoneState,
   encodeDcState,
   encodeStepperState,
+  encodeSynchronousState,
   encodeWheatstoneState,
 } from './urlState';
-import { DcStateSchema, StepperStateSchema, WheatstoneStateSchema } from './schemas';
+import {
+  DcStateSchema,
+  StepperStateSchema,
+  SynchronousStateSchema,
+  WheatstoneStateSchema,
+} from './schemas';
 
 describe('Wheatstone URL codec', () => {
   it('round-trips a solved balance point without breaking balance', () => {
@@ -78,5 +85,28 @@ describe('stepping motor URL codec', () => {
 
   it('rejects a rotor this geometry cannot have', () => {
     expect(decodeStepperState(new URLSearchParams('spr=24')).spr).toBe(20);
+  });
+});
+
+describe('synchronous machine URL codec', () => {
+  it('round-trips a configured machine and synchronising panel', () => {
+    const state = {
+      ...SynchronousStateSchema.parse({}),
+      step: 'use' as const,
+      p: -0.5,
+      e: 1.25,
+      rotor: 'salient' as const,
+      gv: 222,
+      gf: 50.05,
+      seq: 'abc' as const,
+    };
+    expect(decodeSynchronousState(encodeSynchronousState(state))).toEqual(state);
+  });
+
+  it('keeps the good fields of a link with a bad one', () => {
+    const s = decodeSynchronousState(new URLSearchParams('p=9&e=1.5&seq=bca'));
+    expect(s.p).toBe(0.8);
+    expect(s.e).toBe(1.5);
+    expect(s.seq).toBe('acb');
   });
 });

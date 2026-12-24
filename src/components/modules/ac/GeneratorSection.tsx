@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { solveGenerator } from '@/lib/circuits/generator';
 import type { AcState } from '@/lib/state/schemas';
 import { logEvent } from '@/lib/state/telemetry';
@@ -94,6 +95,13 @@ export function GeneratorSection({ state, setState }: Props): React.JSX.Element 
   return (
     <div className="flex flex-col gap-4">
       <p className="max-w-3xl text-sm text-[var(--foreground)]/75">{t.intro}</p>
+      <p className="max-w-3xl text-sm text-[var(--foreground)]/75">
+        {t.nextLead}
+        <Link href="/machines/synchronous-machine" className="underline">
+          {t.nextLink}
+        </Link>
+        .
+      </p>
 
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
         <div className="flex flex-col gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">

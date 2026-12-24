@@ -261,7 +261,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
     path: '/machines',
     title: 'Electrical Machines Simulator: See Inside, Model, Use',
     description:
-      'Interactive electrical machines: open a transformer, induction motor, DC machine and stepping motor, see why each works, model it and use it on its curves.',
+      'Interactive electrical machines: open a transformer, induction motor, DC machine, stepper and synchronous machine, see why each works, model it and use it.',
     keywords: [
       'electrical machines simulator',
       'transformer simulator',
@@ -269,6 +269,7 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
       'DC machine simulator',
       'DC motor simulator',
       'stepper motor simulator',
+      'synchronous generator simulator',
       'equivalent circuit',
       'torque speed curve',
       'เครื่องจักรกลไฟฟ้า',
@@ -276,12 +277,14 @@ export const SEO: Readonly<Record<SeoPage, PageSeo>> = {
       'มอเตอร์เหนี่ยวนำ',
       'มอเตอร์ไฟฟ้ากระแสตรง',
       'สเต็ปปิ้งมอเตอร์',
+      'เครื่องกำเนิดไฟฟ้าซิงโครนัส',
     ],
     teaches: [
       'Transformers',
       'Induction motors',
       'DC machines',
       'Stepping motors',
+      'Synchronous machines',
       'Equivalent circuits',
       'Torque–speed characteristics',
     ],

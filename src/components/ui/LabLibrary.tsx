@@ -25,7 +25,7 @@ const MODULES: readonly {
     key: 'machines',
     category: 'power',
     icon: 'machine',
-    tags: 'Transformer · Induction · DC · Stepper',
+    tags: 'Transformer · Induction · DC · Stepper · Synchronous',
   },
 ];
 const CATEGORIES: readonly Category[] = ['all', 'circuits', 'signals', 'devices', 'power'];

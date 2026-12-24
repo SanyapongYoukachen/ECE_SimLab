@@ -1537,3 +1537,284 @@ export function drawBrush(
   else draw();
   return outer;
 }
+
+// ---------------------------------------------------------------------------
+// Synchronous machines: a DC-excited rotor (salient poles or a round,
+// slotted cylinder) and the slip rings that feed it.
+// ---------------------------------------------------------------------------
+
+/**
+ * A salient-pole rotor turned to `angle` (the first N pole): a steel hub
+ * with `poles` poles pointing outwards, each with its field coil, alternate
+ * poles N and S. `current` (0–1) is the DC field current.
+ */
+export function drawSalientRotor(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  rHub: number,
+  rFace: number,
+  poles: number,
+  angle: number,
+  current: number,
+  opts: { readonly highlightCore?: boolean; readonly highlightWinding?: boolean } = {}
+): void {
+  const pitch = (2 * Math.PI) / poles;
+  const faceHalf = pitch * 0.34;
+  const shoe = Math.max(5, rFace * 0.11);
+  const rShoe = rFace - shoe;
+  const bodyHalf = rShoe * Math.sin(pitch * 0.15);
+  const depth = Math.min(rShoe * Math.sin(pitch * 0.33) - bodyHalf - 2, rFace * 0.14);
+  const core = (): void => {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    for (let k = 0; k < poles; k++) {
+      ctx.save();
+      ctx.rotate(angle + k * pitch);
+      const g = ctx.createLinearGradient(0, -bodyHalf, 0, bodyHalf);
+      g.addColorStop(0, shade(theme.steel, 0.35));
+      g.addColorStop(1, shade(theme.steel, -0.15));
+      ctx.fillStyle = g;
+      ctx.strokeStyle = theme.steelDark;
+      ctx.lineWidth = 1;
+      const tip = Math.asin(Math.min(0.99, bodyHalf / rShoe));
+      ctx.beginPath();
+      ctx.moveTo(rHub - 4, -bodyHalf);
+      ctx.lineTo(rShoe * Math.cos(tip), -bodyHalf);
+      ctx.arc(0, 0, rShoe, -tip, -faceHalf + 0.06, true);
+      ctx.lineTo(rFace * Math.cos(faceHalf), -rFace * Math.sin(faceHalf));
+      ctx.arc(0, 0, rFace, -faceHalf, faceHalf);
+      ctx.lineTo(rShoe * Math.cos(faceHalf - 0.06), rShoe * Math.sin(faceHalf - 0.06));
+      ctx.arc(0, 0, rShoe, faceHalf - 0.06, tip, true);
+      ctx.lineTo(rHub - 4, bodyHalf);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Polarity on the face.
+      const north = k % 2 === 0;
+      const col = north ? theme.north : theme.south;
+      ctx.strokeStyle = withAlpha(col.startsWith('#') ? col : '#cf3f35', 0.35 + 0.6 * current);
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, rFace - 2.5, -faceHalf + 0.03, faceHalf - 0.03);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Hub.
+    const hub = ctx.createRadialGradient(-rHub * 0.3, -rHub * 0.3, 1, 0, 0, rHub);
+    hub.addColorStop(0, shade(theme.steel, 0.4));
+    hub.addColorStop(1, shade(theme.steel, -0.15));
+    ctx.fillStyle = hub;
+    ctx.strokeStyle = theme.steelDark;
+    ctx.beginPath();
+    ctx.arc(0, 0, rHub, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+  if (opts.highlightCore) withGlow(ctx, theme.accent, core);
+  else core();
+  const coils = (): void => {
+    for (let k = 0; k < poles; k++) {
+      drawPoleWinding(
+        ctx,
+        theme,
+        c,
+        angle + k * pitch,
+        { r0: rHub + 2, r1: rShoe - 2, bodyHalf, depth },
+        (k % 2 === 0 ? 1 : -1) * current
+      );
+    }
+  };
+  if (opts.highlightWinding) withGlow(ctx, theme.accent, coils);
+  else coils();
+  // Pole letters, on the body.
+  for (let k = 0; k < poles; k++) {
+    const a = angle + k * pitch;
+    const north = k % 2 === 0;
+    const at = { x: c.x + Math.cos(a) * (rShoe - 2), y: c.y + Math.sin(a) * (rShoe - 2) };
+    ctx.save();
+    ctx.fillStyle = north ? theme.north : theme.south;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = machineFont(12, 'bold');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(north ? 'N' : 'S', at.x, at.y + 0.5);
+    ctx.restore();
+  }
+}
+
+/**
+ * A round (cylindrical) rotor turned to `angle` (the first N pole axis):
+ * a steel cylinder with field-winding slots between the poles and smooth,
+ * unslotted pole faces. Conductors either side of a pole carry the DC
+ * field current in opposite directions.
+ */
+export function drawRoundRotor(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  r: number,
+  poles: number,
+  angle: number,
+  current: number,
+  opts: { readonly highlightCore?: boolean; readonly highlightWinding?: boolean } = {}
+): void {
+  const pitch = (2 * Math.PI) / poles;
+  const perSide = poles <= 2 ? 5 : 3;
+  const slotDepth = r * 0.16;
+  const slotW = Math.min(((2 * Math.PI * r) / (poles * 2 * perSide)) * 0.45, slotDepth * 0.75);
+  const core = (): void => {
+    ctx.save();
+    const g = ctx.createRadialGradient(c.x - r * 0.3, c.y - r * 0.3, r * 0.1, c.x, c.y, r);
+    g.addColorStop(0, shade(theme.steel, 0.4));
+    g.addColorStop(1, shade(theme.steel, -0.12));
+    ctx.fillStyle = g;
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Pole faces, tinted by polarity.
+    for (let k = 0; k < poles; k++) {
+      const mid = angle + k * pitch;
+      const col = k % 2 === 0 ? theme.north : theme.south;
+      ctx.strokeStyle = withAlpha(col.startsWith('#') ? col : '#cf3f35', 0.35 + 0.6 * current);
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r - 2.5, mid - pitch * 0.17, mid + pitch * 0.17);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  if (opts.highlightCore) withGlow(ctx, theme.accent, core);
+  else core();
+  const winding = (): void => {
+    for (let k = 0; k < poles; k++) {
+      const mid = angle + k * pitch;
+      const pol = k % 2 === 0 ? 1 : -1;
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < perSide; j++) {
+          const a = mid + side * pitch * (0.23 + (0.25 * j) / Math.max(1, perSide - 1));
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(a);
+          ctx.fillStyle = theme.copper;
+          ctx.strokeStyle = theme.copperDark;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.roundRect(r - slotDepth, -slotW / 2, slotDepth - 1, slotW, slotW / 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          const rc = r - slotDepth * 0.5;
+          drawCurrentSymbol(
+            ctx,
+            { x: c.x + Math.cos(a) * rc, y: c.y + Math.sin(a) * rc },
+            slotW * 0.5,
+            pol * side * current,
+            theme.output,
+            theme.surface
+          );
+        }
+      }
+    }
+  };
+  if (opts.highlightWinding) withGlow(ctx, theme.accent, winding);
+  else winding();
+  for (let k = 0; k < poles; k++) {
+    const a = angle + k * pitch;
+    const north = k % 2 === 0;
+    const at = { x: c.x + Math.cos(a) * r * 0.6, y: c.y + Math.sin(a) * r * 0.6 };
+    ctx.save();
+    ctx.fillStyle = north ? theme.north : theme.south;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = machineFont(12, 'bold');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(north ? 'N' : 'S', at.x, at.y + 0.5);
+    ctx.restore();
+  }
+}
+
+/**
+ * Slip rings seen from the side, as a small inset: the end of the shaft
+ * with two continuous copper rings (no segments, unlike a commutator) and
+ * a brush on each, + and −, fed from a DC supply. Returns the box it used.
+ */
+export function drawSlipRingInset(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  box: Rect,
+  labels: { readonly title: string; readonly dc: string },
+  opts: { readonly highlight?: boolean } = {}
+): void {
+  const { x, y, w, h } = box;
+  const draw = (): void => {
+    ctx.save();
+    ctx.strokeStyle = theme.structure;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const sy = y + h * 0.68;
+    const sh = Math.max(8, h * 0.13);
+    // Shaft.
+    const g = ctx.createLinearGradient(0, sy - sh / 2, 0, sy + sh / 2);
+    g.addColorStop(0, shade(theme.steel, 0.45));
+    g.addColorStop(1, shade(theme.steel, -0.2));
+    ctx.fillStyle = g;
+    ctx.fillRect(x + 8, sy - sh / 2, w - 16, sh);
+    // Two rings.
+    const rh = sh * 2.4;
+    const rw = Math.max(9, w * 0.11);
+    const ringX = [x + w * 0.36, x + w * 0.62];
+    for (const rx of ringX) {
+      const cg = ctx.createLinearGradient(0, sy - rh / 2, 0, sy + rh / 2);
+      cg.addColorStop(0, shade(theme.copper, 0.3));
+      cg.addColorStop(1, theme.copperDark);
+      ctx.fillStyle = cg;
+      ctx.strokeStyle = theme.copperDark;
+      ctx.beginPath();
+      ctx.roundRect(rx - rw / 2, sy - rh / 2, rw, rh, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Brushes and leads.
+    ringX.forEach((rx, k) => {
+      const top = sy - rh / 2;
+      ctx.fillStyle = '#2b2d33';
+      ctx.fillRect(rx - rw * 0.35, top - 12, rw * 0.7, 12);
+      ctx.strokeStyle = k === 0 ? theme.danger : theme.text;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rx, top - 12);
+      ctx.lineTo(rx, y + 30);
+      ctx.stroke();
+      ctx.fillStyle = k === 0 ? theme.danger : theme.text;
+      ctx.font = machineFont(12, 'bold');
+      ctx.textAlign = 'center';
+      ctx.fillText(k === 0 ? '+' : '−', rx + 9, y + 38);
+    });
+    ctx.restore();
+    machineLabel(ctx, theme, labels.title, { x: x + 8, y: y + 12 }, { bold: true });
+    machineLabel(
+      ctx,
+      theme,
+      labels.dc,
+      { x: (ringX[0] + ringX[1]) / 2, y: y + 26 },
+      { align: 'center', color: theme.input }
+    );
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+}
