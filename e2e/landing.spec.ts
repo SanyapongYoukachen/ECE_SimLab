@@ -90,6 +90,7 @@ test.describe('search engine surface', () => {
       '/machines/induction-motor',
       '/machines/dc-machine',
       '/machines/stepper-motor',
+      '/machines/synchronous-machine',
     ]) {
       expect(sitemap).toContain(`${path}</loc>`);
     }

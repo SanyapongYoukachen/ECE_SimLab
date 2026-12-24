@@ -184,7 +184,13 @@ export const RelayStateSchema = z.object({
 export type RelayState = z.infer<typeof RelayStateSchema>;
 
 /** Electrical Machines: which chapter a topic page opens. */
-export const MachineChapterSchema = z.enum(['transformer', 'induction', 'dc', 'stepper']);
+export const MachineChapterSchema = z.enum([
+  'transformer',
+  'induction',
+  'dc',
+  'stepper',
+  'synchronous',
+]);
 export type MachineChapter = z.infer<typeof MachineChapterSchema>;
 
 /** The four stops of every machine chapter's learning path. */
@@ -269,6 +275,23 @@ export const StepperStateSchema = z.object({
   load: z.number().min(0).max(0.08).default(0),
 });
 export type StepperState = z.infer<typeof StepperStateSchema>;
+
+export const SynchronousStateSchema = z.object({
+  step: MachineStepSchema.default('see'),
+  /**
+   * Shaft power, per unit of rating: positive drives the machine as a generator, negative
+   * loads it as a motor. With the default field this is rated current at 0.8 pf lagging.
+   */
+  p: z.number().min(-1.5).max(1.5).default(0.8),
+  /** Excitation: the EMF E the field induces, per unit of the grid voltage. */
+  e: z.number().min(0.3).max(2.5).default(1.97),
+  rotor: z.enum(['round', 'salient']).default('round'),
+  /** The incoming machine at the synchronising panel: voltage (V), frequency (Hz), sequence. */
+  gv: z.number().min(180).max(260).default(205),
+  gf: z.number().min(49).max(51).default(50.4),
+  seq: z.enum(['abc', 'acb']).default('acb'),
+});
+export type SynchronousState = z.infer<typeof SynchronousStateSchema>;
 
 /** Instructor lecture-mode flag: when true, prediction gates are skipped entirely. */
 export const PredictFlagSchema = z

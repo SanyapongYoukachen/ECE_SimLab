@@ -28,6 +28,7 @@ test.describe('electrical machines: transformer chapter', () => {
       '/machines/induction-motor',
       '/machines/dc-machine',
       '/machines/stepper-motor',
+      '/machines/synchronous-machine',
     ]) {
       await page.goto(path);
       await expect(page.getByRole('button', { name: /Predict first/ })).toHaveCount(0);
@@ -395,5 +396,131 @@ test.describe('electrical machines: stepping motor chapter', () => {
     await page.goto('/machines/stepper-motor');
     await expect(page.getByText(/สเต็ปปิ้งมอเตอร์ \(stepping motor\)/).first()).toBeVisible();
     await expect(tile(page, 'มุมสเต็ป')).toHaveText('18.0°');
+  });
+});
+
+test.describe('electrical machines: synchronous machine chapter', () => {
+  test('opens on a generator at rated current, 0.8 power factor lagging', async ({ page }) => {
+    await page.goto('/machines/synchronous-machine');
+    await expect(
+      page.getByRole('img', { name: /synchronous machine with a round rotor, turning at 3000 rpm/ })
+    ).toBeVisible();
+    await expect(tile(page, 'Load angle δ')).toHaveText('29.2°');
+    await expect(tile(page, 'Armature current I')).toHaveText('1.00 pu');
+    await expect(tile(page, 'Power factor')).toHaveText('0.80 lagging');
+    await expect(tile(page, 'Reactive power Q')).toHaveText('+0.60 pu');
+    await expect(page.getByText(/shown 100× slower than real time/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /generator lab/ })).toHaveAttribute(
+      'href',
+      '/ac/generator'
+    );
+    await expect(page.getByRole('link', { name: 'three-phase voltages' })).toHaveAttribute(
+      'href',
+      '/ac/three-phase'
+    );
+  });
+
+  test('every Try this step produces what its text says', async ({ page }) => {
+    await page.goto('/machines/synchronous-machine');
+
+    await tryIt(page, 'Open the turbine');
+    await expect(tile(page, 'Load angle δ')).toHaveText('53.1°');
+    await expect(page.getByRole('img', { name: /turning at 3000 rpm/ })).toBeVisible();
+    await expect(page.getByText(/Now: E = 1.50 pu, δ = 53.1°, so P = .* = 1.00 pu/)).toBeVisible();
+
+    await tryIt(page, 'Push past the peak');
+    await expect(tile(page, 'Load angle δ')).toHaveText('slipping');
+    await expect(tile(page, 'Most it can carry')).toHaveText('1.25 pu');
+    await expect(page.locator('.machine-warn', { hasText: /Out of step/ })).toBeVisible();
+    await page.getByRole('slider', { name: /Field current/ }).fill('1.7');
+    await expect(tile(page, 'Load angle δ')).toHaveText('66.6°');
+
+    await tryIt(page, 'Strong field: over-excited');
+    await expect(tile(page, 'Load angle δ')).toHaveText('29.2°');
+    await expect(tile(page, 'Armature current I')).toHaveText('1.00 pu');
+    await expect(tile(page, 'Power factor')).toHaveText('0.80 lagging');
+    await expect(tile(page, 'Reactive power Q')).toHaveText('+0.60 pu');
+    await expect(page.getByRole('application', { name: /Phasor diagram/ })).toBeVisible();
+
+    await tryIt(page, 'Weak field: under-excited');
+    await expect(tile(page, 'Armature current I')).toHaveText('1.00 pu');
+    await expect(tile(page, 'Power factor')).toHaveText('0.80 leading');
+    await expect(tile(page, 'Reactive power Q')).toHaveText('−0.60 pu');
+    await expect(tile(page, 'Load angle δ')).toHaveText('73.7°');
+    await expect(page.locator('.machine-warn', { hasText: /Close to the edge/ })).toBeVisible();
+    await expect(page.locator('.machine-states li[data-current="true"]')).toContainText(
+      'Under-excited'
+    );
+
+    await tryIt(page, 'Put it on the grid');
+    await expect(page.locator('.machine-checks li[data-ok="true"]')).toHaveCount(3);
+    await expect(page.getByRole('slider', { name: /Machine frequency/ })).toHaveValue('50.05');
+  });
+
+  test('the breaker trips when closed out of step, and closes cleanly when the lamps are dark', async ({
+    page,
+  }) => {
+    // Reduced motion holds the phase still, so it can be set exactly with the buttons.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/machines/synchronous-machine?step=use');
+    await expect(page.locator('.machine-checks li[data-ok="false"]')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Close breaker' }).click();
+    const status = page.getByRole('status').filter({ hasText: /Tripped!/ });
+    await expect(status).toBeVisible();
+    await expect(status).toContainText('Wrong phase sequence');
+    await expect(status).toContainText('Voltage mismatch');
+    await expect(status).toContainText('Frequency too far off');
+    await page.getByRole('button', { name: 'Open the breaker and try again' }).click();
+
+    await page.getByRole('radio', { name: 'A-B-C' }).click();
+    await page.getByRole('slider', { name: /Machine voltage/ }).fill('220');
+    await page.getByRole('slider', { name: /Machine frequency/ }).fill('50.05');
+    await expect(page.locator('.machine-checks li[data-ok="true"]')).toHaveCount(3);
+    // The still phase starts 150° ahead: retard it to 0°.
+    for (let k = 0; k < 15; k++) await page.getByRole('button', { name: 'Retard 10°' }).click();
+    await page.getByRole('button', { name: 'Close breaker' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /Closed in step/ })).toContainText(
+      '0.00 pu'
+    );
+    await expect(page).toHaveURL(/gv=220/);
+    await expect(page).toHaveURL(/seq=abc/);
+  });
+
+  test('the curves and the phasor move with the keyboard, and parts link across views', async ({
+    page,
+  }) => {
+    await page.goto('/machines/synchronous-machine?step=why');
+    const curve = page.getByRole('application', { name: /Power against load angle/ });
+    await curve.focus();
+    await curve.press('ArrowRight');
+    await expect(page).toHaveURL(/p=0\.85/);
+    await expect(tile(page, 'Load angle δ')).toHaveText('31.2°');
+
+    await page.goto('/machines/synchronous-machine?step=model');
+    const phasor = page.getByRole('application', { name: /Phasor diagram/ });
+    await phasor.focus();
+    await phasor.press('ArrowUp');
+    await expect(page).toHaveURL(/e=1\.99/);
+    await expect(tile(page, 'Reactive power Q')).toHaveText('+0.61 pu');
+
+    await page.goto('/machines/synchronous-machine?step=use');
+    const v = page.getByRole('application', { name: /V-curves/ });
+    await v.focus();
+    await v.press('ArrowLeft');
+    await expect(page).toHaveURL(/e=1\.95/);
+
+    await page.goto('/machines/synchronous-machine?rotor=salient');
+    await expect(
+      page.getByRole('img', { name: /salient poles, turning at 1500 rpm/ })
+    ).toBeVisible();
+    await expect(tile(page, 'Load angle δ')).toHaveText('23.3°');
+  });
+
+  test('reads in Thai, with the English term at first use', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('signals-lab:lang', 'th'));
+    await page.goto('/machines/synchronous-machine');
+    await expect(page.getByText(/สลิปริง \(slip rings\)/).first()).toBeVisible();
+    await expect(tile(page, 'มุมโหลด δ')).toHaveText('29.2°');
+    await expect(tile(page, 'ตัวประกอบกำลัง')).toHaveText('0.80 ล้าหลัง');
   });
 });

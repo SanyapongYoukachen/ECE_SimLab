@@ -2,9 +2,17 @@
 
 import { useCallback, useRef, type PointerEvent } from 'react';
 import {
+  drawArrow,
   drawCurrentFlowDots,
+  drawCurrentSymbol,
+  drawFieldPole,
+  drawPoleWinding,
   drawResistor,
   drawWire,
+  machineFont,
+  machineLabel,
+  shade,
+  withAlpha,
   type PlotTheme,
   type Point,
 } from '@/lib/plot';
@@ -14,10 +22,6 @@ import type { RotorClock } from './rotorClock';
 
 const MACHINE_HEIGHT = 300;
 const CIRCUIT_HEIGHT = 128;
-/** Pole colours: blue N, red S, the usual magnet convention in both themes. */
-const NORTH = '#3b82d6';
-const SOUTH = '#d9483b';
-
 interface Props {
   readonly result: GeneratorResult;
   readonly poles: number;
@@ -40,11 +44,12 @@ function text(
   y: number,
   color: string,
   align: CanvasTextAlign = 'center',
-  font = '11px var(--font-mono, monospace)'
+  px = 12
 ): void {
   ctx.save();
   ctx.fillStyle = color;
-  ctx.font = font;
+  // Canvas cannot resolve CSS variables in a font, so use the resolved machine font.
+  ctx.font = machineFont(px);
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillText(s, x, y);
@@ -98,69 +103,78 @@ export function GeneratorMachine({
       const { width: w, height: h } = size;
       ctx.clearRect(0, 0, w, h);
       const { cx, cy, rOuter, rRotor } = layout(w, h);
+      const c = { x: cx, y: cy };
       const thetaE = clock.angle();
       const thetaM = thetaE / pairs;
       const now = generatorInstant(result, thetaE);
       const rPoleIn = rRotor + 12;
+      const rYokeIn = rOuter * 0.86;
+      const label = (
+        s: string,
+        at: Point,
+        opts: { align?: CanvasTextAlign; color?: string; bold?: boolean } = {}
+      ): void => {
+        machineLabel(ctx, theme, s, at, {
+          align: 'center',
+          ...opts,
+          within: { min: 4, max: w - 4 },
+        });
+      };
 
-      // Stator yoke.
+      // Stator yoke: a steel ring, lit from the top left.
       ctx.save();
-      ctx.strokeStyle = theme.structure;
-      ctx.globalAlpha = 0.5;
-      ctx.lineWidth = 6;
+      const yg = ctx.createLinearGradient(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter);
+      yg.addColorStop(0, shade(theme.steel, 0.3));
+      yg.addColorStop(1, shade(theme.steel, -0.2));
+      ctx.fillStyle = yg;
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+      ctx.arc(cx, cy, rYokeIn, 0, Math.PI * 2, true);
+      ctx.fill('evenodd');
+      ctx.strokeStyle = theme.steelDark;
+      ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
 
-      // Poles: pole k centred at 180° + k·360°/P (so a 2-pole machine has N on the left).
+      // Field poles: pole k centred at 180° + k·360°/P (so a 2-pole machine has N on the left),
+      // each a laminated pole with its DC field coil.
       const pitch = (2 * Math.PI) / poles;
+      const faceHalf = pitch * 0.36;
+      const rShoe = rPoleIn + Math.max(6, rOuter * 0.08);
+      const bodyHalf = Math.min(rShoe * Math.sin(pitch * 0.16), rOuter * 0.2);
+      const coilR0 = rShoe + 2;
+      const depth = Math.max(
+        3,
+        Math.min(coilR0 * Math.sin(pitch / 2) * 0.85 - bodyHalf, rOuter * 0.09)
+      );
       for (let k = 0; k < poles; k++) {
-        const c = Math.PI + k * pitch;
-        const half = pitch * 0.36;
-        const north = k % 2 === 0;
-        ctx.save();
-        ctx.fillStyle = north ? NORTH : SOUTH;
-        ctx.globalAlpha = 0.85;
-        ctx.beginPath();
+        const cMath = Math.PI + k * pitch;
         // Canvas angles run clockwise with y down; negate to keep maths orientation.
-        ctx.arc(cx, cy, rOuter - 4, -(c - half), -(c + half), true);
-        ctx.arc(cx, cy, rPoleIn, -(c + half), -(c - half), false);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-        const lr = (rOuter + rPoleIn) / 2;
-        text(
+        const a = -cMath;
+        drawFieldPole(
           ctx,
-          north ? 'N' : 'S',
-          cx + lr * Math.cos(c),
-          cy - lr * Math.sin(c),
-          '#ffffff',
-          'center',
-          'bold 15px sans-serif'
+          theme,
+          c,
+          a,
+          { rBase: rYokeIn, rShoe, rFace: rPoleIn, bodyHalf, faceHalf },
+          k % 2 === 0 ? 'N' : 'S'
         );
-        // Field direction at the pole face: out of N, into S.
-        const r0 = rPoleIn - 2;
-        const r1 = rPoleIn - 10;
-        const [from, to] = north ? [r0, r1] : [r1, r0];
-        const a = { x: cx + from * Math.cos(c), y: cy - from * Math.sin(c) };
-        const b = { x: cx + to * Math.cos(c), y: cy - to * Math.sin(c) };
-        ctx.save();
-        ctx.strokeStyle = theme.structure;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-        ctx.restore();
+        drawPoleWinding(
+          ctx,
+          theme,
+          c,
+          a,
+          { r0: coilR0, r1: rYokeIn - 2, bodyHalf, depth },
+          k % 2 === 0 ? 0.6 : -0.6
+        );
       }
 
       // Two-pole machines get the textbook field lines straight across, behind the rotor.
       if (poles === 2) {
         ctx.save();
-        ctx.strokeStyle = theme.structure;
-        ctx.globalAlpha = 0.28;
-        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = theme.flux;
+        ctx.globalAlpha = 0.45;
+        ctx.setLineDash([5, 4]);
         for (const dy of [-0.6, -0.3, 0, 0.3, 0.6]) {
           const y = cy + dy * rRotor * 1.4;
           ctx.beginPath();
@@ -169,26 +183,34 @@ export function GeneratorMachine({
           ctx.stroke();
         }
         ctx.restore();
-        text(
-          ctx,
-          'B →',
-          cx,
-          cy + rRotor + 4,
-          theme.text,
-          'center',
-          '10px var(--font-mono, monospace)'
-        );
       }
 
-      // Rotor.
+      // Rotor: a laminated steel armature with two slots for the coil sides.
       ctx.save();
-      ctx.fillStyle = theme.surface;
-      ctx.strokeStyle = theme.structure;
-      ctx.lineWidth = 1.5;
+      const rg = ctx.createRadialGradient(
+        cx - rRotor * 0.3,
+        cy - rRotor * 0.3,
+        rRotor * 0.1,
+        cx,
+        cy,
+        rRotor
+      );
+      rg.addColorStop(0, shade(theme.steel, 0.4));
+      rg.addColorStop(1, shade(theme.steel, -0.12));
+      ctx.fillStyle = rg;
+      ctx.strokeStyle = theme.steelDark;
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, rRotor, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.strokeStyle = withAlpha('#5d6676', 0.22);
+      ctx.lineWidth = 0.6;
+      for (let r = rRotor * 0.3; r < rRotor - 2; r += 3) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
 
       // The coil spans one pole pitch: sides at θm ± 90°/pairs, its normal n along θm.
@@ -202,9 +224,11 @@ export function GeneratorMachine({
         x: cx + sideR * Math.cos(thetaM - span),
         y: cy - sideR * Math.sin(thetaM - span),
       };
+      // The end connection, copper, behind the shaft.
       ctx.save();
-      ctx.strokeStyle = theme.active;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = theme.copper;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(s1.x, s1.y);
       ctx.lineTo(s2.x, s2.y);
@@ -214,75 +238,54 @@ export function GeneratorMachine({
       // Normal n and the angle θ it makes with the field at θ = 0.
       const nLen = rRotor * 0.78;
       const nTip = { x: cx + nLen * Math.cos(thetaM), y: cy - nLen * Math.sin(thetaM) };
-      ctx.save();
-      ctx.strokeStyle = theme.active;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(nTip.x, nTip.y);
-      ctx.stroke();
-      ctx.restore();
-      arrowHead(ctx, nTip, Math.atan2(nTip.y - cy, nTip.x - cx), theme.active);
-      text(
-        ctx,
+      drawArrow(ctx, c, nTip, theme.text, 2);
+      label(
         'n',
-        nTip.x + 10 * Math.cos(thetaM + 0.35),
-        nTip.y - 10 * Math.sin(thetaM + 0.35),
-        theme.active
+        {
+          x: nTip.x + 12 * Math.cos(thetaM + 0.35),
+          y: nTip.y - 12 * Math.sin(thetaM + 0.35),
+        },
+        { bold: true }
       );
       ctx.save();
       ctx.strokeStyle = theme.text;
-      ctx.globalAlpha = 0.6;
+      ctx.globalAlpha = 0.7;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(cx, cy, rRotor * 0.32, 0, -wrap(thetaM), true);
       ctx.stroke();
       ctx.restore();
-      text(
-        ctx,
-        'θ',
-        cx + rRotor * 0.42 * Math.cos(wrap(thetaM) / 2),
-        cy - rRotor * 0.42 * Math.sin(wrap(thetaM) / 2),
-        theme.text
-      );
+      label('θ', {
+        x: cx + rRotor * 0.45 * Math.cos(wrap(thetaM) / 2),
+        y: cy - rRotor * 0.45 * Math.sin(wrap(thetaM) / 2),
+      });
 
-      // Coil sides: ⊙ current out of the page, ⊗ into it. Blank near zero crossings.
+      // Coil sides in their slots: ⊙ current out of the page, ⊗ into it, sized by the EMF.
       const strength = result.ePeak > 0 ? now.e / result.ePeak : 0;
       for (const [side, sign] of [
         [s1, 1],
         [s2, -1],
       ] as const) {
         ctx.save();
-        ctx.fillStyle = theme.surface;
-        ctx.strokeStyle = theme.output;
-        ctx.lineWidth = 2;
+        ctx.fillStyle = theme.copper;
+        ctx.strokeStyle = theme.copperDark;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(side.x, side.y, 9, 0, Math.PI * 2);
+        ctx.arc(side.x, side.y, 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        const dir = strength * sign;
-        ctx.globalAlpha = Math.min(1, Math.abs(strength) * 1.4);
-        if (dir > 0.05) {
-          ctx.fillStyle = theme.output;
-          ctx.beginPath();
-          ctx.arc(side.x, side.y, 3, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (dir < -0.05) {
-          ctx.beginPath();
-          ctx.moveTo(side.x - 5, side.y - 5);
-          ctx.lineTo(side.x + 5, side.y + 5);
-          ctx.moveTo(side.x + 5, side.y - 5);
-          ctx.lineTo(side.x - 5, side.y + 5);
-          ctx.stroke();
-        }
         ctx.restore();
+        drawCurrentSymbol(ctx, side, 8, strength * sign, theme.output, theme.surface);
       }
 
       // Shaft.
       ctx.save();
-      ctx.fillStyle = theme.structure;
+      const sg = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
+      sg.addColorStop(0, '#f2f4f7');
+      sg.addColorStop(1, '#7c8594');
+      ctx.fillStyle = sg;
       ctx.beginPath();
-      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -291,7 +294,7 @@ export function GeneratorMachine({
       const a0 = Math.PI * 0.18;
       const a1 = Math.PI * 0.42;
       ctx.save();
-      ctx.strokeStyle = theme.input;
+      ctx.strokeStyle = theme.text;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy, ar, -a0, -a1, true);
@@ -301,20 +304,19 @@ export function GeneratorMachine({
         ctx,
         { x: cx + ar * Math.cos(a1), y: cy - ar * Math.sin(a1) },
         -a1 - Math.PI / 2,
-        theme.input
+        theme.text
       );
-      text(ctx, 'ω', cx + (ar + 12) * Math.cos(a0), cy - (ar + 12) * Math.sin(a0), theme.input);
+      label(
+        'ω',
+        { x: cx + (ar + 12) * Math.cos(a0), y: cy - (ar + 12) * Math.sin(a0) },
+        { bold: true }
+      );
+      if (poles === 2) {
+        label('B →', { x: cx, y: cy + rRotor + 6 }, { color: theme.flux, bold: true });
+      }
 
-      text(
-        ctx,
-        labels.angle(wrap(thetaE), wrap(thetaM)),
-        cx,
-        h - 26,
-        theme.text,
-        'center',
-        'bold 13px var(--font-mono, monospace)'
-      );
-      text(ctx, labels.drag, cx, h - 9, theme.text, 'center', '10px var(--font-mono, monospace)');
+      label(labels.angle(wrap(thetaE), wrap(thetaM)), { x: cx, y: h - 26 }, { bold: true });
+      label(labels.drag, { x: cx, y: h - 9 }, { color: theme.structure });
     },
     [result, poles, pairs, clock, labels]
   );
@@ -366,15 +368,7 @@ export function GeneratorMachine({
       );
       text(ctx, `Ra ${ra} Ω`, (x0 + raEnd.x) / 2 + 4, top - 16, theme.text);
       text(ctx, `R ${rLoad} Ω`, x1 - 12, (top + bottom) / 2, theme.output, 'right');
-      text(
-        ctx,
-        labels.circuit,
-        x0 - 6,
-        h - 8,
-        theme.text,
-        'left',
-        '10px var(--font-mono, monospace)'
-      );
+      text(ctx, labels.circuit, x0 - 6, h - 8, theme.text, 'left');
       const maxI = Math.max(result.iPeak, 1e-9);
       if (!reducedMotion) {
         const loop = [
@@ -390,15 +384,16 @@ export function GeneratorMachine({
           );
         }
       }
-      text(
-        ctx,
-        `v = ${now.v.toFixed(1)} V   i = ${now.i.toFixed(2)} A`,
-        (x0 + x1) / 2,
-        (top + bottom) / 2,
-        theme.text,
-        'center',
-        '12px var(--font-mono, monospace)'
-      );
+      // Two lines on a phone, so the reading stays clear of the load label.
+      const vText = `v = ${now.v.toFixed(1)} V`;
+      const iText = `i = ${now.i.toFixed(2)} A`;
+      const mid = (top + bottom) / 2;
+      if (w < 480) {
+        text(ctx, vText, (x0 + x1) / 2 - 20, mid - 9, theme.text, 'center', 13);
+        text(ctx, iText, (x0 + x1) / 2 - 20, mid + 9, theme.text, 'center', 13);
+      } else {
+        text(ctx, `${vText}   ${iText}`, (x0 + x1) / 2, mid, theme.text, 'center', 13);
+      }
     },
     [result, clock, rLoad, ra, labels, reducedMotion]
   );

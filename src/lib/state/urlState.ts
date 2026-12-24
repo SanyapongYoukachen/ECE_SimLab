@@ -25,9 +25,11 @@ import {
   InductionStateSchema,
   DcStateSchema,
   StepperStateSchema,
+  SynchronousStateSchema,
   type InductionState,
   type DcState,
   type StepperState,
+  type SynchronousState,
   type WheatstoneState,
 } from './schemas';
 
@@ -486,5 +488,29 @@ export function encodeStepperState(state: StepperState): URLSearchParams {
   params.set('spr', String(state.spr));
   params.set('dir', state.dir);
   params.set('load', String(state.load));
+  return params;
+}
+
+export function decodeSynchronousState(params: URLSearchParams): SynchronousState {
+  return decodeFieldwise(SynchronousStateSchema, {
+    step: params.get('step') ?? undefined,
+    p: num(params, 'p'),
+    e: num(params, 'e'),
+    rotor: params.get('rotor') ?? undefined,
+    gv: num(params, 'gv'),
+    gf: num(params, 'gf'),
+    seq: params.get('seq') ?? undefined,
+  });
+}
+
+export function encodeSynchronousState(state: SynchronousState): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('step', state.step);
+  params.set('p', state.p.toFixed(2));
+  params.set('e', state.e.toFixed(2));
+  params.set('rotor', state.rotor);
+  params.set('gv', String(state.gv));
+  params.set('gf', state.gf.toFixed(2));
+  params.set('seq', state.seq);
   return params;
 }

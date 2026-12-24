@@ -236,7 +236,7 @@ export const en = {
         kicker: 'Module 9',
         title: 'Electrical machines',
         description:
-          'Cut open a transformer, an induction motor, a DC machine and a stepping motor and watch them work. Then model each one as a circuit and use it on its performance curves.',
+          'Cut open a transformer, an induction motor, a DC machine, a stepping motor and a synchronous machine and watch them work. Then model each one as a circuit and use it on its performance curves.',
       },
     },
     footerUrl:
@@ -556,7 +556,7 @@ export const en = {
     },
     machines: {
       intro:
-        'This electrical machines simulator opens each machine up and sets it running: the transformer, with its laminated core, windings and flux in motion; the induction motor, with its rotating field and squirrel-cage rotor; the DC machine, with its commutator and brushes; and the stepping motor, with its magnet rotor locking to the energised poles. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
+        'This electrical machines simulator opens each machine up and sets it running: the transformer, with its laminated core, windings and flux in motion; the induction motor, with its rotating field and squirrel-cage rotor; the DC machine, with its commutator and brushes; the stepping motor, with its magnet rotor locking to the energised poles; and the synchronous machine, with its DC-excited rotor locked to the rotating field. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
       points: [
         'Drag the windings of a transformer and see the turns ratio set the output voltage.',
         'Run the open-circuit and short-circuit tests and turn the readings into an equivalent circuit.',
@@ -565,6 +565,7 @@ export const en = {
         'Turn a DC coil by hand with slip rings, then with a commutator, and see the torque stop reversing.',
         'Switch a DC shunt machine from motor to generator and watch the armature current reverse.',
         'Step a stepping motor one pulse at a time, then step it too fast under load and watch it lose steps.',
+        'Drag a synchronous generator’s phasor diagram, read its V-curves, and close the breaker to put it on the grid.',
       ],
       concepts: [
         'Faraday’s law and E = 4.44 f N Φ',
@@ -576,6 +577,7 @@ export const en = {
         'Commutation, Ea = kΦω and T = kΦIa',
         'Shunt, series and compound DC machines',
         'Step angle, holding and pull-out torque',
+        'Load angle, excitation and synchronising',
       ],
       faq: [
         {
@@ -593,6 +595,10 @@ export const en = {
         {
           q: 'Why does a stepping motor lose steps at high speed?',
           a: 'Its windings are inductive, so at a high step rate the current cannot rise before the phase is switched off. With less current there is less torque, and once the load needs more than the motor can pull, the rotor falls behind the field.',
+        },
+        {
+          q: 'What does the field current of a synchronous generator control?',
+          a: 'Once it is on the grid, its reactive power. The turbine sets the real power; more field current makes the machine over-excited, so it supplies reactive power at a lagging power factor, and less makes it under-excited.',
         },
       ],
     },
@@ -682,6 +688,9 @@ export const en = {
       threephase: 'Three phase',
     },
     gen: {
+      nextLead:
+        'A power-station generator works the same way, turned inside out: a DC-excited rotor spins inside a three-phase stator. See it in ',
+      nextLink: 'the synchronous machine chapter',
       intro:
         'Electricity is made by turning a coil in a magnetic field. As the coil turns, the flux through it rises and falls as N·B·A·cos θ, and Faraday’s law turns that changing flux into a voltage: e = N·B·A·ω·sin θ. A steadily turning coil therefore gives a sine wave. Drag the rotor to turn it by hand.',
       machineTitle: (poles: number) => `${poles}-pole AC generator`,
@@ -1377,6 +1386,7 @@ export const en = {
       induction: 'Induction motor',
       dc: 'DC machine',
       stepper: 'Stepping motor',
+      synchronous: 'Synchronous machine',
     },
     path: {
       label: 'Learning path',
@@ -2334,6 +2344,310 @@ export const en = {
           `Phase current at ${rate} steps per second: mean ${pct} % of full current while switched on.`,
         pullOut: (rate: string, load: string, po: string) =>
           `Pull-out torque against step rate; operating point ${rate} steps per second, load ${load} mN·m, pull-out ${po} mN·m. Arrow keys move it.`,
+      },
+    },
+    synchronous: {
+      machineTitle: (rotor: 'round' | 'salient', poles: number, rpm: string, motoring: boolean) =>
+        `${rotor === 'round' ? 'Round-rotor' : 'Salient-pole'} synchronous ${motoring ? 'motor' : 'generator'} · ${poles} poles · ${rpm} rpm`,
+      rotorNames: { round: 'Round rotor', salient: 'Salient poles' },
+      pf: { lag: 'lagging', lead: 'leading', unity: 'unity' },
+      parts: {
+        frame: {
+          name: 'Frame',
+          body: 'The cast housing with cooling fins and feet. It holds the stator core and the bearings that carry the shaft.',
+        },
+        stator: {
+          name: 'Stator core',
+          body: 'A stack of thin steel sheets (laminations) with slots round the bore, the same as in an induction motor. Laminating stops eddy currents in the iron.',
+        },
+        winding: {
+          name: 'Armature winding (stator)',
+          body: 'Three-phase copper coils in the stator slots, coloured by phase A, B and C. This is where the power goes in or out: the rotor’s field induces the EMF E here, and the current I flows here.',
+        },
+        field: {
+          name: 'Rotating field (air gap)',
+          body: 'The three phase currents add up to a field that turns round the bore at synchronous speed, 120·f/P. The solid arrow shows its axis.',
+        },
+        rotor: {
+          name: 'Rotor (electromagnet)',
+          body: 'A steel rotor magnetised by direct current, so it has fixed N and S poles. It turns at exactly synchronous speed, locked to the stator field, with its axis (the red dashed arrow) an angle δ away.',
+        },
+        fieldWinding: {
+          name: 'Field winding',
+          body: 'Copper coils on the rotor carrying DC, the field current. More field current makes a stronger rotor magnet, and so a larger EMF E.',
+        },
+        slipRings: {
+          name: 'Slip rings and brushes',
+          body: 'Two whole copper rings on the shaft with carbon brushes pressing on them. They carry the DC field current onto the turning rotor.',
+        },
+        shaft: {
+          name: 'Shaft',
+          body: 'Joins the rotor to the turbine or engine that drives it (generator) or to the load it drives (motor).',
+        },
+      },
+      scene: {
+        statorField: '→ stator field axis',
+        rotorField: '⇢ rotor (field) axis',
+        delta: (deg: string, electrical: boolean) =>
+          `δ = ${deg}°${electrical ? ' (electrical)' : ''}`,
+        losing: 'OUT OF STEP: the rotor is slipping poles',
+        speed: (rpm: string) => `${rpm} rpm, locked to the field`,
+        slipSpeed: 'not locked: slipping poles',
+        inset: { title: 'Slip rings (side view)', dc: 'DC field supply' },
+      },
+      numbers: {
+        delta: 'Load angle δ',
+        current: 'Armature current I',
+        pf: 'Power factor',
+        reactive: 'Reactive power Q',
+        slipping: 'slipping',
+        shaft: 'Shaft power',
+        pMax: 'Most it can carry',
+        field: 'Field (E)',
+      },
+      live: {
+        running: (delta: string, i: string, pf: string, q: string) =>
+          `Locked in step. Load angle ${delta}°, current ${i} pu, power factor ${pf}, reactive power ${q} pu.`,
+        lost: (pMax: string) =>
+          `Out of step: the shaft power is more than the ${pMax} pu the field can hold.`,
+      },
+      controls: {
+        rotor: 'Rotor',
+        p: 'Shaft power P',
+        pGen: 'Positive: a turbine drives the shaft, and the machine sends power to the grid (generator).',
+        pMotor:
+          'Negative: a load brakes the shaft, and the machine takes power from the grid (motor).',
+        e: 'Field current, as the EMF E it induces',
+      },
+      warnLost: (pMax: string) =>
+        `Out of step. With this field, the most power the magnetic link can carry is ${pMax} pu. Lower P or raise the field to lock in again.`,
+      warnNearLimit: (deg: string) =>
+        `Close to the edge: the peak of the power curve is at δ = ${deg}°. A small extra push and it falls out of step.`,
+      aria: {
+        scene: (rotor: string, rpm: string, delta: string) =>
+          `Cutaway of a synchronous machine with a ${rotor.toLowerCase()}, turning at ${rpm} rpm, locked to the stator field with a load angle of ${delta} degrees.`,
+        sceneLost:
+          'Cutaway of a synchronous machine that has fallen out of step: the rotor slips past the stator field.',
+        spring: (delta: string, p: string) =>
+          `The stator and rotor field axes ${delta} degrees apart, joined by a spring pulling with ${p} pu of power.`,
+        curve: (pMax: string, p: string) =>
+          `Power against load angle. Peak ${pMax} pu. Shaft power ${p} pu. Drag, or use the arrow keys, to change the power.`,
+        circuit:
+          'Per-phase circuit: the EMF E behind the synchronous reactance Xs and the resistance Ra, connected to the grid voltage V, with the field coil that sets E.',
+        phasor: (e: string, delta: string, i: string, pf: string) =>
+          `Phasor diagram: E ${e} pu at ${delta} degrees, V 1 pu, current ${i} pu at power factor ${pf}. Drag the tip of E, or use the arrow keys: up and down change the field, left and right change the angle.`,
+        vcurve: (p: string, e: string, i: string) =>
+          `V-curves: armature current against field at ${p} pu power. Field ${e} pu, current ${i} pu. Drag sideways, or use the arrow keys, to change the field.`,
+        grid: (lamps: string, phase: string) =>
+          `Synchronising panel with three lamps across the open breaker and a synchroscope. Incoming machine ${lamps}. Phase difference at the last breaker attempt: ${phase} degrees.`,
+      },
+      try: {
+        loadUp: {
+          title: 'Open the turbine',
+          look: 'Watch the red dashed rotor axis in the machine, and the spring in Why it works.',
+          why: 'More power from the turbine pushes the rotor ahead of the stator field until the magnetic pull balances it: (E·V/Xs)·sin δ = P. With E = 1.5 pu and P = 1.0 pu that is δ = 53°. The rotor swings a little before it settles, like a mass on a spring. It never speeds up: it stays at 3000 rpm.',
+        },
+        pullOut: {
+          title: 'Push past the peak',
+          look: 'Watch the rotor slip past the stator field, and the warning.',
+          why: 'With E = 1.5 pu the most the link can carry is E·V/Xs = 1.25 pu, at δ = 90°. 1.3 pu is more than that, so no angle balances it: the rotor slips a pole at a time and the machine is out of step (loses synchronism). Raise the field to 1.7 pu and it locks in again, at δ ≈ 67°.',
+        },
+        overExcite: {
+          title: 'Strong field: over-excited',
+          look: 'Look at the phasor diagram and the key numbers.',
+          why: 'With P = 0.8 pu and E = 1.97 pu the current is exactly 1 pu at power factor 0.8 lagging, and Q = +0.6 pu: the machine sends reactive power to the grid as well as real power. E reaches past V, so the drop jXs·I leans to the right and I lags behind V. δ is 29°.',
+        },
+        underExcite: {
+          title: 'Weak field: under-excited',
+          look: 'Watch the operating point on the V-curve and the power factor.',
+          why: 'Same power, field down to E = 1.0 pu. The current is still 1 pu, but now at 0.8 leading, and Q = −0.6 pu: the grid has to supply the magnetising the weak field no longer does. The load angle has grown to 74°, close to the edge, so an under-excited machine is easier to knock out of step.',
+        },
+        synchronise: {
+          title: 'Put it on the grid',
+          look: 'Watch the three lamps and the synchroscope, then press Close breaker when the lamps are dark.',
+          why: 'Voltage and sequence now match and the machine runs 0.05 Hz fast, so the phase difference creeps round once every 20 s. All three lamps brighten and dim together. When they are dark the two voltages are in step and nothing pushes current through the breaker: close it then and the machine joins smoothly. Running slightly fast means it picks up a little load as a generator once it is on.',
+        },
+      },
+      see: {
+        title: 'See it: a magnet locked to a rotating field',
+        before: 'Before this chapter it helps to know ',
+        generatorLink: 'how a turning magnet makes AC (the generator lab)',
+        and: ' and ',
+        threePhaseLink: 'three-phase voltages',
+        intro:
+          'Outside, a synchronous machine looks like an induction motor: the same frame, the same laminated stator with a three-phase winding. The difference is the rotor. Here it is an electromagnet fed with direct current, so its poles are fixed on the iron. It turns at exactly the speed of the stator’s rotating field, synchronous speed, with no slip. Every big power-station generator is one of these. Tap a part to find it in the machine.',
+        rings:
+          'The DC reaches the turning rotor through slip rings: two whole rings, one for + and one for −. A DC machine’s commutator is different: it is cut into segments, so it reverses the coil connections every half turn. Slip rings never switch anything. The rotor’s DC stays DC.',
+        watch:
+          'The solid arrow is the stator field and the dashed red arrow is the rotor’s. They turn together. Change the shaft power and watch the angle between them, δ, open or close.',
+      },
+      why: {
+        title: 'Why it works: a magnetic spring',
+        lock: 'The rotor is a magnet and the stator field is a magnet turning round it. Opposite poles attract, so the rotor is dragged round at the field’s speed. The pull acts like a spring between the two axes: with no load they line up, and when the turbine pushes harder the rotor moves ahead, the spring stretches, and it pulls back harder. In a motor the load holds the rotor back, so it falls behind (δ < 0).',
+        defs: {
+          P: ['P', 'real power, per phase, in per unit (pu): a fraction of the machine’s rating'],
+          E: ['E', 'the EMF the rotor’s field induces in one phase, pu. Set by the field current'],
+          V: ['V', 'the grid voltage at the terminals, 1 pu = 220 V phase (380 V line)'],
+          Xs: [
+            'Xs',
+            'synchronous reactance, pu: the stator winding’s own reactance plus the effect of its current on the field',
+          ],
+          δ: [
+            'δ',
+            'load angle (power angle): how far the rotor field is ahead of V, in electrical degrees',
+          ],
+        },
+        now: (e: string, delta: string, p: string) =>
+          `Now: E = ${e} pu, δ = ${delta}°, so P = ${e} × 1 / 1.2 × sin ${delta}° = ${p} pu`,
+        nowLost: (e: string, pMax: string) =>
+          `Now: E = ${e} pu, so the most it can carry is ${e} × 1 / 1.2 = ${pMax} pu, which is less than P`,
+        past90:
+          'The pull is strongest at δ = 90°, where the poles are half-way between attracting and repelling. Past that, stretching further makes the pull weaker, not stronger, so the rotor runs away from the field and slips poles (it loses synchronism). That peak, E·V/Xs, is the most power the machine can carry with this field. A stronger field raises it.',
+        salientTitle: 'Salient poles: a second, smaller pull',
+        salient:
+          'A salient-pole rotor has poles that stick out (salient poles), with wide air gaps between them. Iron is easier for flux than air, so the rotor would line up with the stator field even with no field current at all: a reluctance pull. It adds a sin 2δ term that peaks at 45°, so the total curve peaks a little before 90° and goes higher.',
+        salientDefs:
+          'Xd is the reactance along the poles (d axis, small gap) and Xq between them (q axis, wide gap): here 1.2 and 0.8 pu. For a round rotor Xd = Xq = Xs and the second term vanishes.',
+        showSalient: 'Show the salient-pole curve',
+      },
+      spring: {
+        stator: 'stator field',
+        rotor: 'rotor field',
+        pull: (p: string) => `pull: P = ${p} pu`,
+        snapped: 'snapped: no angle can carry this power',
+      },
+      curve: {
+        title: 'Power against load angle',
+        delta: 'δ (electrical °)',
+        power: 'P (pu)',
+        generating: 'generator',
+        motoring: 'motor',
+        lost: 'unstable',
+        shaft: (p: string) => `shaft power ${p} pu`,
+        peak: (p: string, deg: string) => `peak ${p} pu at ${deg}°`,
+        field: 'Grey dashed line: the part from the field current.',
+        reluctance:
+          'Grey dotted line: the reluctance part (sin 2δ). The orange curve is their sum.',
+        drag: 'Drag along the curve, or use the arrow keys, to set the shaft power.',
+      },
+      model: {
+        title: 'Model it: E behind a reactance',
+        intro:
+          'Per phase, the machine is a voltage source E (the rotor’s field cutting the stator winding) behind the synchronous reactance Xs and a small resistance Ra. The terminals are tied to the grid, which holds V fixed. Hover an element to find its part in the machine.',
+        elements: {
+          rotor: {
+            name: 'E, the EMF:',
+            body: 'made by the turning rotor field. Its size follows the field current; its angle δ follows the rotor’s position.',
+          },
+          winding: {
+            name: 'jXs and Ra:',
+            body: 'the stator winding. Xs covers both its leakage and armature reaction (the stator current’s own field). Ra is small enough to ignore here.',
+          },
+          fieldWinding: {
+            name: 'Field coil:',
+            body: 'a separate DC circuit. It is not in the AC loop: it only sets how big E is.',
+          },
+          slipRings: {
+            name: 'Slip rings:',
+            body: 'feed that DC to the rotor. They carry no AC power.',
+          },
+        },
+        equation:
+          'For a generator the current flows out, so E = V + jXs·I (with Ra = 0). For a motor the current flows in, E = V − jXs·I. V is fixed by the grid, so the field sets E’s length and the shaft power sets its angle.',
+        noPhasor:
+          'Out of step: there is no steady phasor diagram. Lower the shaft power or raise the field.',
+        read: 'Read it like this. I is always at right angles to the drop jXs·I. Drag E round (bigger δ) and the drop grows upward, so I grows in phase with V: more real power. Drag E longer (stronger field) at the same power and the drop leans right, so I swings to lagging: the machine sends reactive power out. A shorter E leans the drop left and I leads.',
+        salientNote:
+          'With salient poles the drop splits into jXd·Id + jXq·Iq along and across the poles. The diagram shows the total drop; the numbers use both reactances.',
+      },
+      phasor: {
+        title: 'Phasor diagram (per unit)',
+        drop: 'jXs·I',
+        dropSalient: 'jXd·Id + jXq·Iq',
+        drag: 'Drag the tip of E: farther round is more power, longer is more field. Arrow keys: up and down change the field, left and right change δ.',
+        pq: (p: string, q: string, state: string) => `P ${p} · Q ${q} · ${state}`,
+        states: { under: 'under-excited', normal: 'unity pf', over: 'over-excited' },
+      },
+      circuit: { field: 'field (DC)', grid: 'grid', caption: 'one phase, per unit' },
+      use: {
+        title: 'Use it: field sets the reactive power',
+        excitation:
+          'On the grid, V and f are fixed, and the shaft power sets P. The one thing left to choose is the field current, and it decides the reactive power Q. Each V-curve is one shaft power: the current is smallest at unity power factor and rises either side.',
+        states: {
+          under: {
+            name: 'Under-excited (weak field):',
+            body: 'E is short. The machine draws reactive power from the grid (Q < 0), its current leads V, and δ is large, so it is closer to falling out of step.',
+          },
+          normal: {
+            name: 'Normally excited:',
+            body: 'just enough field for unity power factor. The current is the smallest it can be for this power.',
+          },
+          over: {
+            name: 'Over-excited (strong field):',
+            body: 'E is long. The machine sends reactive power to the grid (Q > 0) and its current lags V, as a generator. A motor run like this improves a factory’s power factor, like a capacitor bank.',
+          },
+        },
+        condenser:
+          'Run a synchronous motor with no shaft load and vary only its field and you have a synchronous condenser: a spinning machine that supplies or absorbs reactive power on demand to hold the grid voltage up.',
+        syncTitle: 'Putting the machine on the grid',
+        sync: 'A machine cannot just be switched onto a live grid. If its voltage is not in step with the grid’s at the instant the breaker closes, the difference drives a huge current through the windings and a violent jolt through the shaft. Before closing, four things must match:',
+        conditions: [
+          'Voltage: the same size (here, within 5 %).',
+          'Frequency: almost the same (within 0.2 Hz), slightly fast so it takes load.',
+          'Phase sequence: A-B-C in the same order as the grid. A wrong sequence can never be in step.',
+          'Phase angle: in step at the instant of closing (within 10°).',
+        ],
+        after:
+          'Once the breaker is closed the grid holds the machine at 50 Hz. From then on opening the turbine gives more power (δ grows) and raising the field gives more reactive power: exactly the controls above.',
+      },
+      vcurve: {
+        title: 'V-curves: current against field',
+        e: 'field, as E (pu)',
+        i: 'I (pu)',
+        under: '← under-excited, leading',
+        over: 'over-excited, lagging →',
+        unity: 'unity pf',
+        limit: 'stability limit',
+        curve: (p: string) => `P = ${p}`,
+        drag: 'Drag the point sideways, or use the arrow keys, to change the field current.',
+      },
+      grid: {
+        grid: 'Grid: 220 V, 50 Hz, A-B-C',
+        incoming: 'Incoming machine',
+        lamps: 'lamps across the open breaker',
+        scope: 'Synchroscope',
+        fast: 'fast',
+        slow: 'slow',
+        waves: 'Phase A: grid (solid) and machine (dashed)',
+        voltage: 'Machine voltage (field current)',
+        frequency: 'Machine frequency (turbine speed)',
+        sequence: 'Phase sequence',
+        nudge: { back: 'Retard 10°', ahead: 'Advance 10°' },
+        breaker: 'Close breaker',
+        reset: 'Open the breaker and try again',
+        checks: {
+          voltage: (dv: string) => `Voltage difference ${dv} V (limit ±11 V)`,
+          frequency: (df: string) => `Frequency difference ${df} Hz (limit ±0.20 Hz)`,
+          sequence: (ok: boolean): string =>
+            ok ? 'Phase sequence A-B-C, matches' : 'Phase sequence A-C-B, wrong',
+          phase: (lim: string) => `Phase: close inside ±${lim}°, when the lamps are dark`,
+        },
+        closed: (surge: string) => `Closed in step. Surge current only ${surge} pu.`,
+        tripped: (surge: string) =>
+          `Tripped! The breaker closed out of step: a surge of about ${surge} pu hit the windings.`,
+        faults: {
+          sequence:
+            'Wrong phase sequence: two phases are swapped, so the lamps light one after another instead of together. Swap two leads.',
+          voltage: 'Voltage mismatch: adjust the field current until the voltages match.',
+          frequency:
+            'Frequency too far off: the phases slide past each other too fast. Trim the turbine speed.',
+          phase:
+            'Out of phase at the instant of closing: wait until the lamps are dark and the synchroscope points to 12 o’clock.',
+        },
+        locked: 'The lamps stay dark: the machine is now held in step by the grid, at 50 Hz.',
+        still:
+          'Reduced motion: the phase stands still. Use Advance and Retard to bring it to 12 o’clock.',
+        realTime: 'Real time: the lamps beat at the frequency difference.',
       },
     },
   },

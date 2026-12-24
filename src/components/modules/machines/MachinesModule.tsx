@@ -8,6 +8,7 @@ import { TransformerChapter } from './transformer/TransformerChapter';
 import { InductionChapter } from './induction/InductionChapter';
 import { DcChapter } from './dc/DcChapter';
 import { StepperChapter } from './stepper/StepperChapter';
+import { SynchronousChapter } from './synchronous/SynchronousChapter';
 
 /** The chapter comes from the page's URL (/machines/<chapter>); each keeps its own URL state. */
 export function MachinesModule({
@@ -32,6 +33,7 @@ export function MachinesModule({
       {chapter === 'induction' && <InductionChapter />}
       {chapter === 'dc' && <DcChapter />}
       {chapter === 'stepper' && <StepperChapter />}
+      {chapter === 'synchronous' && <SynchronousChapter />}
     </div>
   );
 }
