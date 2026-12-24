@@ -22,7 +22,13 @@ test.describe('electrical machines: transformer chapter', () => {
   test('teaches without a quiz: no practice tools, no check-your-understanding tab', async ({
     page,
   }) => {
-    for (const path of ['/machines', '/machines/transformer', '/machines/induction-motor']) {
+    for (const path of [
+      '/machines',
+      '/machines/transformer',
+      '/machines/induction-motor',
+      '/machines/dc-machine',
+      '/machines/stepper-motor',
+    ]) {
       await page.goto(path);
       await expect(page.getByRole('button', { name: /Predict first/ })).toHaveCount(0);
       await expect(page.getByText('Check your understanding')).toHaveCount(0);
@@ -252,5 +258,142 @@ test.describe('electrical machines: induction motor chapter', () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     ).toBe(true);
+  });
+});
+
+const tryIt = async (page: Page, title: string): Promise<void> => {
+  await page.locator('.machine-try li', { hasText: title }).getByRole('button').click();
+  await expect(page.locator('.machine-try-callout', { hasText: title })).toBeVisible();
+};
+
+test.describe('electrical machines: DC machine chapter', () => {
+  test('opens on the shunt motor with the worked-example numbers', async ({ page }) => {
+    await page.goto('/machines/dc-machine');
+    await expect(page.getByRole('img', { name: /DC machine, shunt field/ })).toBeVisible();
+    await expect(tile(page, 'Speed')).toHaveText('1000 rpm');
+    await expect(tile(page, 'Armature current Ia')).toHaveText('48.0 A');
+    await expect(tile(page, 'Back EMF Ea')).toHaveText('196.0 V');
+    await expect(page.getByText(/shown 20× slower than real time/)).toBeVisible();
+  });
+
+  test('every Try this step produces what its text says', async ({ page }) => {
+    await page.goto('/machines/dc-machine');
+
+    await tryIt(page, 'Load the shunt motor');
+    await expect(tile(page, 'Armature current Ia')).toHaveText('80.7 A');
+    await expect(tile(page, 'Speed')).toHaveText('917 rpm');
+    await expect(tile(page, 'Back EMF Ea')).toHaveText('179.7 V');
+
+    await tryIt(page, 'Make it a generator');
+    await expect(tile(page, 'Speed')).toHaveText('1255 rpm');
+    await expect(tile(page, 'Armature current Ia')).toHaveText('−52.0 A');
+    await expect(tile(page, 'Generated EMF Ea')).toHaveText('246.0 V');
+    await expect(page.getByText('Ia = IL + If: 52.0 A = 50.0 A + 2.0 A')).toBeVisible();
+
+    await tryIt(page, 'Weaken the field');
+    await expect(tile(page, 'Speed')).toHaveText('1408 rpm');
+    await expect(tile(page, 'Armature current Ia')).toHaveText('72.0 A');
+
+    await tryIt(page, 'Unload a series motor');
+    await expect(tile(page, 'Speed')).toHaveText('4196 rpm');
+    await expect(tile(page, 'Armature current Ia')).toHaveText('12.4 A');
+    await expect(page.locator('.machine-warn', { hasText: /series motor/ })).toBeVisible();
+
+    await tryIt(page, 'Switch it on without a starter');
+    await expect(tile(page, 'Ia at switch-on')).toHaveText('440 A');
+    const starter = page.getByRole('slider', { name: 'Starter resistance' });
+    await starter.fill('1.8');
+    await expect(tile(page, 'Ia at switch-on')).toHaveText('96 A');
+  });
+
+  test('the mode switch reverses the armature current, and breaking the field is dangerous', async ({
+    page,
+  }) => {
+    await page.goto('/machines/dc-machine?step=model');
+    await page.getByRole('radio', { name: 'Generator' }).click();
+    await expect(tile(page, 'Armature current Ia')).toHaveText(/^−/);
+    await expect(page).toHaveURL(/tl=-/);
+    await page.getByRole('radio', { name: 'Motor' }).click();
+    await page.getByRole('button', { name: 'Break the field circuit' }).click();
+    await expect(page.locator('.machine-warn').first()).toBeVisible();
+    await expect(page).toHaveURL(/field=open/);
+  });
+
+  test('the commutator builder turns from the keyboard and switches to slip rings', async ({
+    page,
+  }) => {
+    await page.goto('/machines/dc-machine?step=why');
+    const coil = page.getByRole('slider', { name: /coil between two poles/ });
+    await coil.focus();
+    await coil.press('ArrowRight');
+    await expect(coil).toHaveAttribute('aria-valuenow', /\d/);
+    await page.getByRole('radio', { name: 'Slip rings' }).click();
+    await expect(page.getByText(/torque reverses every half turn/)).toBeVisible();
+  });
+
+  test('reads in Thai, with the English term at first use', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('signals-lab:lang', 'th'));
+    await page.goto('/machines/dc-machine');
+    await expect(page.getByText(/คอมมิวเทเตอร์ \(commutator\)/).first()).toBeVisible();
+    await expect(tile(page, 'ความเร็ว')).toHaveText('1000 rpm');
+  });
+});
+
+test.describe('electrical machines: stepping motor chapter', () => {
+  test('opens on a 20-step motor with its step angle', async ({ page }) => {
+    await page.goto('/machines/stepper-motor');
+    await expect(
+      page.getByRole('img', { name: /Two-phase stepping motor with 20 steps/ })
+    ).toBeVisible();
+    await expect(tile(page, 'Step angle')).toHaveText('18.0°');
+    await expect(tile(page, 'Pull-out torque')).toHaveText('59.9 mN·m');
+  });
+
+  test('every Try this step produces what its text says', async ({ page }) => {
+    await page.goto('/machines/stepper-motor');
+
+    await tryIt(page, 'Watch one step');
+    await expect(tile(page, 'Step angle')).toHaveText('18.0°');
+    await expect(tile(page, 'Speed')).toHaveText('3.0 rpm');
+    await expect(page.getByText('real time', { exact: true })).toBeVisible();
+
+    await tryIt(page, 'Switch to half step');
+    await expect(tile(page, 'Step angle')).toHaveText('9.0°');
+
+    await tryIt(page, 'Put a load on it');
+    await expect(tile(page, 'Lag behind the field')).toHaveText('6.0°');
+
+    await tryIt(page, 'Step too fast');
+    await expect(tile(page, 'Pull-out torque')).toHaveText('22.1 mN·m');
+    await expect(tile(page, 'Lag behind the field')).toHaveText('slipping');
+    await page.goto('/machines/stepper-motor?step=use&rate=600&load=0.03');
+    await expect(tile(page, 'Lag behind the field')).not.toHaveText('slipping');
+
+    await page.goto('/machines/stepper-motor');
+    await tryIt(page, 'Try wave drive under load');
+    await expect(tile(page, 'Pull-out torque')).toHaveText('26.8 mN·m');
+    await expect(tile(page, 'Lag behind the field')).toHaveText('slipping');
+    await page.getByRole('radio', { name: 'Full step' }).click();
+    await expect(tile(page, 'Pull-out torque')).toHaveText('48.1 mN·m');
+    await expect(tile(page, 'Lag behind the field')).not.toHaveText('slipping');
+  });
+
+  test('the pull-out point moves with the keyboard, and old step=half links still work', async ({
+    page,
+  }) => {
+    await page.goto('/machines/stepper-motor?step=use&rate=100');
+    const curve = page.getByRole('application', { name: /Pull-out torque against step rate/ });
+    await curve.focus();
+    await curve.press('ArrowRight');
+    await expect(page).toHaveURL(/rate=130/);
+    await page.goto('/machines/stepper-motor?step=half');
+    await expect(tile(page, 'Step angle')).toHaveText('9.0°');
+  });
+
+  test('reads in Thai, with the English term at first use', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('signals-lab:lang', 'th'));
+    await page.goto('/machines/stepper-motor');
+    await expect(page.getByText(/สเต็ปปิ้งมอเตอร์ \(stepping motor\)/).first()).toBeVisible();
+    await expect(tile(page, 'มุมสเต็ป')).toHaveText('18.0°');
   });
 });

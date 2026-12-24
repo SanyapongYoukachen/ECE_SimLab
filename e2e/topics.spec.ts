@@ -31,6 +31,19 @@ test.describe('topic pages', () => {
       });
   }
 
+  // The DC motor and stepping motor moved from Actuators to Electrical machines.
+  for (const [from, to] of [
+    ['/actuators/dc-motor', '/machines/dc-machine'],
+    ['/actuators/stepper-motor', '/machines/stepper-motor'],
+    ['/actuators?tab=dcmotor', '/machines/dc-machine'],
+    ['/actuators?tab=stepper', '/machines/stepper-motor'],
+  ] as const)
+    test(`${from} moved to ${to}`, async ({ request }) => {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status()).toBe(308);
+      expect(new URL(res.headers()['location'], 'http://x').pathname).toBe(to);
+    });
+
   test('hub pages link to every topic, and unknown topics are 404', async ({ request }) => {
     for (const hub of ['ac', 'circuits', 'electronics', 'actuators', 'machines'] as const) {
       const html = await (await request.get(`/${hub}`)).text();

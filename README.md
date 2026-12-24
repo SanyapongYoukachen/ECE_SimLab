@@ -15,14 +15,15 @@ divider and ADC to a measured number) · **Circuit simulator** (tabbed, one
 simulated circuit per tab — the Wheatstone bridge first, with free and
 sensing modes — with animated current flow through every branch) ·
 **Electronics** (P/N junction, diode, BJT and a common-emitter amplifier) ·
-**Actuators** (tabbed — DC motor, stepping motor, relay — electrical signals
-becoming motion and switching, with a genuinely spinning rotor, a genuinely
-discrete-stepping rotor, and a relay whose load circuit visibly switches
-on) · **Electrical machines** (chapter by chapter, each machine cut open and
-running — the transformer: flux in a laminated core, turns ratio,
-open- and short-circuit tests, regulation and efficiency; the induction
-motor: a rotating field built phase by phase, slip, power flow, the
-torque–speed curve, starting and V/f control).
+**Actuators** (a relay whose load circuit visibly switches on, shown as its
+symbol and its inside) · **Electrical machines** (chapter by chapter, each
+machine cut open and running — the transformer: flux in a laminated core,
+turns ratio, open- and short-circuit tests, regulation and efficiency; the
+induction motor: a rotating field built phase by phase, slip, power flow,
+the torque–speed curve, starting and V/f control; the DC machine: the
+commutator, Ea = kΦω and T = kΦIa, shunt, series and compound fields, motor
+and generator, starting, field weakening and PWM; the stepping motor: drive
+sequences, the torque–angle curve and the pull-out curve).
 
 No backend, no database. Everything — including student answers to the
 prediction gate/check and the interaction log — lives in the browser (URL
@@ -50,11 +51,11 @@ src/
   lib/dsp/       pure TypeScript DSP math, zero React/DOM imports, fully unit-tested
   lib/circuits/  pure TypeScript circuit math (Ohm's law, series/parallel, divider,
                  Wheatstone bridge nodal analysis), same style
-  lib/actuators/ pure TypeScript actuator math (DC motor steady-state, stepper
-                 sequencing, relay pull-in/switching), same style
+  lib/actuators/ pure TypeScript actuator math (relay pull-in/switching), same style
   lib/machines/  pure TypeScript machine models (transformer from its OC/SC tests:
                  regulation, efficiency, core losses; induction motor equivalent
-                 circuit, operating point, breakdown, starting), same style
+                 circuit, operating point, breakdown, starting; DC machine with
+                 four field connections; two-phase stepping motor), same style
   lib/plot/      canvas primitives: scales, axes, stems, lines, hit-testing, theme tokens,
                  plus a hand-drawn schematic kit (resistor, coil, battery, wires, current
                  arrows, animated current-flow dots) and a machine kit (laminated steel,
@@ -69,7 +70,7 @@ src/
                  sensors / simulator / electronics / actuators / machines), each with its own
                  panels, scales, and orchestrating <XModule> component — simulator/
                  and actuators/ additionally nest one directory per circuit/actuator
-                 (wheatstone/; dc-motor/, stepper/, relay/); machines/ holds one
+                 (wheatstone/; relay/); machines/ holds one
                  directory per chapter plus the shared chapter parts
   app/
     page.tsx                 landing page
@@ -328,11 +329,14 @@ where established tools dominate. Also generated:
   without it crawlers see little more than "Loading module…".
 - **topic pages**, one URL per search intent, for every module with
   sections: AC (`/ac/<topic>`), DC (`/circuits/<topic>`), electronics
-  (`/electronics/<topic>`) and actuators (`/actuators/dc-motor`,
-  `/stepper-motor`, `/relay`). Each has its own title, description and
+  (`/electronics/<topic>`), actuators (`/actuators/relay`) and machines
+  (`/machines/<topic>`). Each has its own title, description and
   share card, and a server-rendered article in both languages
   (`lib/topics`). The module page becomes a hub linking to them; old
-  `?mode=` (actuators: `?tab=`) links redirect, see `next.config.ts`.
+  `?mode=` (actuators: `?tab=`) links redirect, see `next.config.ts`. The DC
+  motor and stepping motor moved from Actuators to Electrical machines;
+  `/actuators/dc-motor`, `/actuators/stepper-motor` and their `?tab=` links
+  redirect permanently to `/machines/dc-machine` and `/machines/stepper-motor`.
 - **structured data on every page**: `LearningResource`, `BreadcrumbList`
   and `FAQPage` (the FAQ shown in the About section or the article).
   `lib/seo.test.ts` keeps every title ≤ 60 characters, every description
@@ -348,63 +352,26 @@ The page content and learning-resource data still support English and Thai.
 SEO checks in `e2e/seo.spec.ts` verify rendered HTML without JavaScript,
 canonical URLs, indexing rules, sitemap coverage and all 26 sharing images.
 
-### Actuators: rotation and discrete stepping, not just current flow
+### Actuators: a relay, symbol and inside
 
-`/actuators` is a hub; each actuator has its own topic page
-(`app/actuators/[topic]`), and its component directory (`dc-motor/`,
-`stepper/`, `relay/`) is fully independent, with its own state, math, and
-question bank. The physics:
+`/actuators` is a hub with one topic page, the relay
+(`app/actuators/[topic]`, component directory `relay/`, with its own state,
+math and question bank). The DC motor and stepping motor that used to live
+here are now chapters of Electrical machines (below).
 
-- **DC motor** (`lib/actuators/dcMotor.ts`): steady-state only (no
-  acceleration dynamics). The armature loop `V = I·Ra + Ke·ω` and the torque
-  balance `Kt·I = B·ω + Tl` reduce, with `Kt = Ke = K`, to one closed-form
-  equation for `ω` — same spirit as the Wheatstone bridge, a direct solve
-  rather than an integration. **PWM** is the averaged model: the motor sees
-  `V = duty × supply`, which holds when the switching frequency is well
-  above the armature's L/R corner. If that voltage cannot produce the load
-  torque even at standstill, the motor **stalls** (ω = 0, I = V/Ra) instead
-  of running backwards. `duty` defaults to 100 %, so links from before PWM
-  existed reproduce unchanged.
-- **Stepper** (`lib/actuators/stepper.ts`): no solving at all — `solveStepper`
-  is a pure function of elapsed time, step rate, and direction
-  (`Math.floor(elapsedSec * stepRate)`), so scrubbing a slider never drifts
-  from what the formula says. Full-step and half-step are two fixed
-  4-/8-state coil-sequence tables (`FULL_STEP_SEQUENCE`,
-  `HALF_STEP_SEQUENCE`) walked by that step index. `fieldAngleDeg` sums the
-  energized poles' directions to give where the rotor magnet points within
-  one electrical cycle; the shaft turns `1/polePairs` as far
-  (`polePairs = stepsPerRev / 4`).
 - **Relay** (`lib/actuators/relay.ts`): coil current is Ohm's law; the
   armature closes onto NO once that current clears `pullInCurrent` (mA).
   Load current is gated entirely by that boolean — NC is wired nowhere, just
   a dead-end stub marking where the armature rests when de-energized — so
   the load loop's current-flow dots visibly start and stop as the relay
   switches, rather than merely rerouting.
-
-What each tab draws:
-
-- **DC motor**: the armature loop with a PWM switch on its top rail, a
-  rotor needle turning at the solved speed (drawn 20× slower, since real
-  speeds alias into flicker at 60 fps), and `PwmWaveform` — the chopped
-  armature voltage over three periods with its average as a dashed line.
-- **Stepper**: the magnetic picture for one electrical cycle. Four stator
-  poles A–D, each with its coil; an energized pole turns blue and shows an
-  S face, and pulls the N half of the permanent-magnet rotor toward it. A
-  shaft dial beside it shows the mechanical angle, the rotor's angle divided
-  by the pole pairs. The rotor rides a lightly damped spring so it rings a
-  little as it lands on each step.
-- **Relay**: two views side by side. `RelaySchematic` is the circuit
-  symbol: coil rectangle K1 (A1/A2), a changeover contact (COM, NC, NO), the
-  dashed mechanical link between them, and a dashed outline around the one
-  part. `RelayStructure` is a cutaway of the same part: coil on an iron
-  core, yoke, hinged armature, return spring and the moving contact, with
-  the flux path drawn while energized and a little contact bounce as the
-  armature lands.
-
-All three respect `prefers-reduced-motion`: `AnimatedCanvas` freezes `phase`
-at `0`, and each drawing snaps straight to its solved state (the stepper's
-draw function is pure in elapsed time, so step 0 is already a valid
-position).
+- Two views side by side. `RelaySchematic` is the circuit symbol: coil
+  rectangle K1 (A1/A2), a changeover contact (COM, NC, NO), the dashed
+  mechanical link between them, and a dashed outline around the one part.
+  `RelayStructure` is a cutaway of the same part: coil on an iron core,
+  yoke, hinged armature, return spring and the moving contact, with the flux
+  path drawn while energized and a little contact bounce as the armature
+  lands. With `prefers-reduced-motion` it snaps straight to its solved state.
 
 ### Electrical machines: teach, don't quiz
 
@@ -461,6 +428,34 @@ stator conductors carry the real phase currents, the field band turns at
 ns (shown 2f× slower) and the rotor at (1 − s)·ns; "Ride with the field"
 holds the field still and shows the rotor slipping back at s·ns, 10× slower
 than real.
+
+**DC machine** (`lib/machines/dc.ts`): a 220 V, Ra = 0.5 Ω, Rf = 110 Ω
+machine with kΦ fixed by the rated point (shunt motor at 50 A line current:
+Ia = 48 A, Ea = 196 V, 1000 rpm; as a generator delivering 50 A: Ia = 52 A,
+Ea = 246 V). These are unit tests, as are Ea = kΦω and T = kΦIa at every
+point. Separately excited, shunt, series and compound fields share one
+solver: the flux is a function of field current (and, for series and
+compound, of Ia), with a saturation curve that is exactly linear up to the
+rated flux so the reference numbers are untouched, and a residual flux when
+the field is open. The solver finds Ia from the torque the shaft needs,
+then the speed from the EMF; a load the machine cannot carry reports a stall
+(Ea = 0, Ia = V/Ra) and speeds past 2500 rpm are flagged as dangerous. The
+mode switch is simply a negative shaft torque: an engine driving the shaft.
+The commutator builder (`coilEmf`, `brushVoltage`) shows the AC in one coil
+and the rectified, smoothed voltage at the brushes for 1 to 8 coils. PWM is
+the averaged chopper model on a separately excited field, which replaced the
+old `/actuators/dc-motor` page.
+
+**Stepping motor** (`lib/machines/stepper.ts`): four stator poles on two
+phases around a magnet rotor with Nr pole pairs. With four poles a rotor
+pole sits under each energised pole only for odd Nr, and follows the field
+the right way only for Nr ≡ 1 (mod 4), so the rotor choices are 4, 20 and
+36 steps per revolution. Wave, full and half-step sequences, the static
+torque −Th·sin(Nr·θ) and the lag a load causes are exact; the fall of
+torque with step rate comes from each phase's R–L rise (τ = 2 ms) under a
+fast-decay driver: pull-out = Th × the mean current while on, as a fraction
+of V/R. Old `?step=full|half` links from the actuator page still set the
+drive mode.
 
 **Colour meanings** across the machine canvases: flux violet
 (`--plot-flux`), voltage blue, current green, torque orange, N pole red and

@@ -1194,3 +1194,346 @@ export function drawFieldBand(
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// DC machines: salient field poles, a slotted armature, commutator, brushes.
+// ---------------------------------------------------------------------------
+
+/**
+ * A salient field pole pointing at the centre from the yoke: a laminated
+ * body from rBase in to rShoe, then a curved shoe whose face (at rFace)
+ * spans ±faceHalf radians. The face is tinted by its polarity, and the
+ * pole letter is printed on it.
+ */
+export function drawFieldPole(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  angle: number,
+  geo: {
+    readonly rBase: number;
+    readonly rShoe: number;
+    readonly rFace: number;
+    readonly bodyHalf: number;
+    readonly faceHalf: number;
+  },
+  polarity: 'N' | 'S' | null,
+  opts: { readonly highlight?: boolean; readonly strength?: number } = {}
+): void {
+  const { rBase, rShoe, rFace, bodyHalf, faceHalf } = geo;
+  const draw = (): void => {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(angle);
+    // Body: from the yoke (x = rBase) inward to the shoe (x = rShoe), in local coordinates.
+    const g = ctx.createLinearGradient(0, -bodyHalf, 0, bodyHalf);
+    g.addColorStop(0, shade(theme.steel, 0.35));
+    g.addColorStop(1, shade(theme.steel, -0.15));
+    ctx.fillStyle = g;
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 1;
+    // Body from the yoke in to the back of the shoe, then the shoe: a curved band between
+    // rShoe and the face at rFace, tapering slightly at its tips.
+    const bodyAt = Math.asin(Math.min(0.99, bodyHalf / rShoe));
+    const tipBack = Math.max(bodyAt + 0.02, faceHalf - 0.08);
+    ctx.beginPath();
+    ctx.moveTo(rBase + 4, -bodyHalf);
+    ctx.lineTo(Math.sqrt(rShoe * rShoe - bodyHalf * bodyHalf), -bodyHalf);
+    ctx.arc(0, 0, rShoe, -bodyAt, -tipBack, true);
+    ctx.lineTo(rFace * Math.cos(faceHalf), -rFace * Math.sin(faceHalf));
+    ctx.arc(0, 0, rFace, -faceHalf, faceHalf);
+    ctx.lineTo(rShoe * Math.cos(tipBack), rShoe * Math.sin(tipBack));
+    ctx.arc(0, 0, rShoe, tipBack, bodyAt, true);
+    ctx.lineTo(rBase + 4, bodyHalf);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Laminations: faint lines along the pole.
+    ctx.strokeStyle = withAlpha('#5d6676', 0.22);
+    ctx.lineWidth = 0.6;
+    for (let y = -bodyHalf + 3; y < bodyHalf; y += 3) {
+      ctx.beginPath();
+      ctx.moveTo(rShoe + 1, y);
+      ctx.lineTo(rBase + 3, y);
+      ctx.stroke();
+    }
+    // Face tint by polarity.
+    if (polarity) {
+      const col = polarity === 'N' ? theme.north : theme.south;
+      ctx.strokeStyle = withAlpha(
+        col.startsWith('#') ? col : '#cf3f35',
+        0.35 + 0.6 * (opts.strength ?? 1)
+      );
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, rFace + 2.5, -faceHalf + 0.02, faceHalf - 0.02);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (polarity && (opts.strength ?? 1) > 0.03) {
+      const at = {
+        x: c.x + Math.cos(angle) * (rShoe + 14),
+        y: c.y + Math.sin(angle) * (rShoe + 14),
+      };
+      ctx.save();
+      ctx.fillStyle = polarity === 'N' ? theme.north : theme.south;
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = machineFont(12, 'bold');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(polarity, at.x, at.y + 0.5);
+      ctx.restore();
+    }
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+}
+
+/**
+ * The field coil round a pole body, cut through: a copper block on each
+ * side of the body, between r0 and r1, with the current symbol on each
+ * (out on one side, in on the other). `current` is signed, 0–1.
+ */
+export function drawPoleWinding(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  angle: number,
+  geo: {
+    readonly r0: number;
+    readonly r1: number;
+    readonly bodyHalf: number;
+    readonly depth: number;
+  },
+  current: number,
+  opts: { readonly highlight?: boolean } = {}
+): void {
+  const { r0, r1, bodyHalf, depth } = geo;
+  const draw = (): void => {
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(angle);
+      const y0 = side < 0 ? -bodyHalf - depth : bodyHalf;
+      const g = ctx.createLinearGradient(r0, 0, r1, 0);
+      g.addColorStop(0, shade(theme.copper, 0.2));
+      g.addColorStop(1, theme.copperDark);
+      ctx.fillStyle = g;
+      ctx.strokeStyle = theme.copperDark;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(r0, y0, r1 - r0, depth, 3);
+      ctx.fill();
+      ctx.stroke();
+      // Turns, as fine lines across the block.
+      ctx.strokeStyle = withAlpha('#5a3412', 0.35);
+      ctx.lineWidth = 0.6;
+      for (let x = r0 + 3; x < r1 - 1; x += 3) {
+        ctx.beginPath();
+        ctx.moveTo(x, y0 + 1);
+        ctx.lineTo(x, y0 + depth - 1);
+        ctx.stroke();
+      }
+      ctx.restore();
+      const mid = (r0 + r1) / 2;
+      const off = side * (bodyHalf + depth / 2);
+      const at = {
+        x: c.x + Math.cos(angle) * mid - Math.sin(angle) * off,
+        y: c.y + Math.sin(angle) * mid + Math.cos(angle) * off,
+      };
+      drawCurrentSymbol(
+        ctx,
+        at,
+        Math.min(depth * 0.42, 8),
+        side * current,
+        theme.output,
+        theme.surface
+      );
+    }
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+}
+
+/**
+ * A slotted armature turned to `angle`: laminated core with `slots` open
+ * slots round its rim and a conductor in each. `currentAt(a)` gives the
+ * signed current (−1…1) of the conductor now at canvas angle a, so the
+ * pattern can stay fixed in space while the iron turns. Returns nothing;
+ * the conductors are drawn on top of the core.
+ */
+export function drawArmature(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  r: number,
+  slots: number,
+  angle: number,
+  currentAt: (canvasAngle: number) => number,
+  opts: { readonly highlightCore?: boolean; readonly highlightConductors?: boolean } = {}
+): void {
+  const slotDepth = r * 0.2;
+  const slotW = Math.min(((2 * Math.PI * r) / slots) * 0.45, slotDepth * 0.9);
+  const core = (): void => {
+    ctx.save();
+    const g = ctx.createRadialGradient(c.x - r * 0.35, c.y - r * 0.35, 2, c.x, c.y, r);
+    g.addColorStop(0, shade(theme.steel, 0.4));
+    g.addColorStop(1, shade(theme.steel, -0.15));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.strokeStyle = withAlpha('#5d6676', 0.2);
+    ctx.lineWidth = 0.6;
+    for (let rr = r - slotDepth - 3; rr > r * 0.25; rr -= 3.2) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, rr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Slots, opening outward.
+    ctx.fillStyle = theme.surface;
+    ctx.strokeStyle = theme.steelDark;
+    ctx.lineWidth = 0.8;
+    for (let k = 0; k < slots; k++) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(angle + (k / slots) * Math.PI * 2);
+      ctx.beginPath();
+      ctx.roundRect(r - slotDepth, -slotW / 2, slotDepth + 1, slotW, slotW / 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  };
+  if (opts.highlightCore) withGlow(ctx, theme.accent, core);
+  else core();
+  const conductors = (): void => {
+    for (let k = 0; k < slots; k++) {
+      const a = angle + (k / slots) * Math.PI * 2;
+      const at = {
+        x: c.x + Math.cos(a) * (r - slotDepth / 2),
+        y: c.y + Math.sin(a) * (r - slotDepth / 2),
+      };
+      ctx.save();
+      ctx.fillStyle = theme.copper;
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, slotW * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      drawCurrentSymbol(ctx, at, slotW * 0.4, currentAt(a), '#ffffff', theme.copperDark);
+    }
+  };
+  if (opts.highlightConductors) withGlow(ctx, theme.accent, conductors);
+  else conductors();
+}
+
+/**
+ * The commutator seen end-on: copper segments separated by mica, turned
+ * to `angle`, round the shaft.
+ */
+export function drawCommutator(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  r: number,
+  segments: number,
+  angle: number,
+  opts: { readonly highlight?: boolean; readonly shaft?: number } = {}
+): void {
+  const draw = (): void => {
+    ctx.save();
+    for (let k = 0; k < segments; k++) {
+      const a0 = angle + (k / segments) * Math.PI * 2;
+      const a1 = a0 + (Math.PI * 2) / segments;
+      ctx.fillStyle = k % 2 ? theme.copper : shade(theme.copper, 0.12);
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.arc(c.x, c.y, r, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+      // Mica insulation between segments.
+      ctx.strokeStyle = '#3a2a1c';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(c.x + Math.cos(a0) * r * 0.45, c.y + Math.sin(a0) * r * 0.45);
+      ctx.lineTo(c.x + Math.cos(a0) * r, c.y + Math.sin(a0) * r);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = theme.copperDark;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    // Shaft through the middle.
+    const rs = opts.shaft ?? r * 0.42;
+    const g = ctx.createRadialGradient(c.x - rs * 0.4, c.y - rs * 0.4, 0, c.x, c.y, rs);
+    g.addColorStop(0, shade(theme.steel, 0.7));
+    g.addColorStop(1, theme.steelDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rs, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+}
+
+/** A carbon brush in its holder, pressed radially onto a commutator at canvas angle `angle`. */
+export function drawBrush(
+  ctx: CanvasRenderingContext2D,
+  theme: PlotTheme,
+  c: Point,
+  rContact: number,
+  angle: number,
+  size: { readonly length: number; readonly width: number },
+  opts: { readonly highlight?: boolean } = {}
+): Point {
+  const outer = {
+    x: c.x + Math.cos(angle) * (rContact + size.length),
+    y: c.y + Math.sin(angle) * (rContact + size.length),
+  };
+  const draw = (): void => {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(angle);
+    // Holder.
+    ctx.fillStyle = shade(theme.steelDark, 0.25);
+    ctx.fillRect(
+      rContact + size.length * 0.45,
+      -size.width / 2 - 3,
+      size.length * 0.6,
+      size.width + 6
+    );
+    // Carbon block.
+    ctx.fillStyle = '#2b2d33';
+    ctx.strokeStyle = '#101114';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.rect(rContact - 1, -size.width / 2, size.length, size.width);
+    ctx.fill();
+    ctx.stroke();
+    // Spring.
+    ctx.strokeStyle = theme.structure;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let k = 0; k <= 8; k++) {
+      const x = rContact + size.length * (1.05 + k * 0.05);
+      const y = (k % 2 ? 1 : -1) * size.width * 0.3;
+      if (k === 0) ctx.moveTo(x, 0);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  };
+  if (opts.highlight) withGlow(ctx, theme.accent, draw);
+  else draw();
+  return outer;
+}

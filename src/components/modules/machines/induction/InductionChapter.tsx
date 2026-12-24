@@ -26,6 +26,7 @@ import {
 import { slowMotionFactor, useMachineClock } from '../useMachineClock';
 import {
   Calculations,
+  calloutName,
   KeyNumber,
   LearningPath,
   MachineStage,
@@ -111,10 +112,9 @@ export function InductionChapter(): React.JSX.Element {
   }));
   const sceneLabels = useMemo(
     () => ({
-      parts: Object.fromEntries(INDUCTION_PARTS.map((id) => [id, t.parts[id].name])) as Record<
-        InductionPart,
-        string
-      >,
+      parts: Object.fromEntries(
+        INDUCTION_PARTS.map((id) => [id, calloutName(t.parts[id].name)])
+      ) as Record<InductionPart, string>,
       rideNote: t.rideNote,
       stalled: t.stalledShort,
     }),

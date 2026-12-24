@@ -230,13 +230,13 @@ export const en = {
         kicker: 'Module 8',
         title: 'Actuators',
         description:
-          'Electrical signals becoming motion and switching — a spinning DC motor, a discrete-stepping stepper motor, and a relay snapping between contacts.',
+          'An electrical signal becoming a mechanical switch: a relay whose armature snaps from its NC to its NO contact once the coil current is high enough.',
       },
       machines: {
         kicker: 'Module 9',
         title: 'Electrical machines',
         description:
-          'Cut open a transformer and an induction motor and watch them work: flux carrying power between coils, a rotating field dragging a rotor round. Then model each one and use it.',
+          'Cut open a transformer, an induction motor, a DC machine and a stepping motor and watch them work. Then model each one as a circuit and use it on its performance curves.',
       },
     },
     footerUrl:
@@ -288,7 +288,7 @@ export const en = {
     actuators: {
       title: 'Actuators: motion and switching from an electrical signal',
       tagline:
-        'Three topics, from continuous rotation to discrete steps to on/off switching. Each opens a live simulator, with the theory and a worked example underneath.',
+        'A relay, shown as both its circuit symbol and its inside. The DC motor and stepping motor now live in Electrical machines.',
     },
     machines: {
       title: 'Electrical machines: see inside, then model and use them',
@@ -532,57 +532,50 @@ export const en = {
     },
     actuators: {
       intro:
-        'This actuator simulator covers three ways an electrical signal becomes motion or switching: a DC motor settling to a steady speed, a stepper motor advancing one discrete step at a time, and a relay whose contacts snap over once coil current clears a threshold.',
+        'This actuator simulator shows how an electrical signal becomes switching: a relay whose contacts snap over once the coil current clears its pull-in threshold. The DC motor and stepping motor, which used to be here, are now chapters of the Electrical machines module.',
       points: [
-        'Raise the load torque on a DC motor and watch its steady-state speed fall as the armature current rises to match.',
-        'Set a DC motor’s speed with PWM: change the duty cycle and watch the average voltage, and the speed, follow.',
-        'See a stepper motor’s stator poles turn into electromagnets and pull the rotor’s N and S poles round, one step at a time.',
-        'Switch a stepper motor between full and half step and see the steps-per-revolution figure double.',
+        'Raise the coil voltage and watch the relay stay put until the coil current reaches its pull-in value, then snap over.',
         'Compare a relay’s circuit symbol with its internal structure as the coil pulls the armature from NC to NO.',
       ],
       concepts: [
-        'DC motor steady state',
-        'PWM speed control',
-        'Armature circuit and back-EMF',
-        'Torque-speed balance',
-        'Stepper motor coil sequencing',
-        'Relay pull-in current',
+        'Relay coil and armature',
+        'Pull-in current',
+        'NO and NC contacts',
+        'Coil resistance and power',
       ],
       faq: [
         {
-          q: 'Why does a DC motor slow down under more load?',
-          a: 'More load torque needs more armature current to balance it (Kt·I = B·ω + Tl), and more current means a larger I·Ra drop, leaving less voltage for back-EMF — so the steady-state speed ω = (V − I·Ra)/Ke falls.',
-        },
-        {
-          q: 'What is the difference between full step and half step?',
-          a: 'Full step energizes one coil pair at a time, half step alternates between one and two pairs energized, doubling the number of stable positions per revolution — finer resolution from the same motor.',
-        },
-        {
           q: 'Why does a relay need a minimum pull-in current?',
           a: 'The coil has to generate enough magnetic force to physically pull the armature against its return spring. Below that pull-in current the spring wins and the contacts stay at rest; above it, the armature snaps over.',
+        },
+        {
+          q: 'Where did the DC motor and stepping motor go?',
+          a: 'They moved to the Electrical machines module, as the DC machine and stepping motor chapters, with a cutaway of each machine, its equivalent circuit and its performance curves. Old links redirect there.',
         },
       ],
     },
     machines: {
       intro:
-        'This electrical machines simulator opens each machine up and sets it running: the transformer, with its laminated core, windings and flux in motion, then the induction motor, with its rotating field and squirrel-cage rotor. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
+        'This electrical machines simulator opens each machine up and sets it running: the transformer, with its laminated core, windings and flux in motion; the induction motor, with its rotating field and squirrel-cage rotor; the DC machine, with its commutator and brushes; and the stepping motor, with its magnet rotor locking to the energised poles. Follow one path through every chapter: see the real machine, see why it works, model it as an equivalent circuit and use that model on the machine’s performance curves.',
       points: [
         'Drag the windings of a transformer and see the turns ratio set the output voltage.',
-        'Switch the supply to DC and see why a transformer needs a changing flux.',
         'Run the open-circuit and short-circuit tests and turn the readings into an equivalent circuit.',
-        'Drag the operating point along the efficiency and regulation curves.',
         'Build a rotating field from three phases, then load an induction motor and watch the slip grow.',
         'Drag the load line across the torque–speed curve and compare direct-on-line, star-delta and soft starting.',
+        'Turn a DC coil by hand with slip rings, then with a commutator, and see the torque stop reversing.',
+        'Switch a DC shunt machine from motor to generator and watch the armature current reverse.',
+        'Step a stepping motor one pulse at a time, then step it too fast under load and watch it lose steps.',
       ],
       concepts: [
         'Faraday’s law and E = 4.44 f N Φ',
-        'Turns ratio',
-        'Eddy-current and hysteresis loss',
         'Equivalent circuit and referral',
         'Open- and short-circuit tests',
         'Voltage regulation and efficiency',
         'Rotating magnetic field and slip',
         'Torque–speed curve and starting',
+        'Commutation, Ea = kΦω and T = kΦIa',
+        'Shunt, series and compound DC machines',
+        'Step angle, holding and pull-out torque',
       ],
       faq: [
         {
@@ -590,12 +583,16 @@ export const en = {
           a: 'A transformer works by a changing flux inducing a voltage in the secondary. DC makes a steady flux, so nothing is induced once the current settles, and only the winding’s small resistance limits the current, which can burn the winding out.',
         },
         {
-          q: 'What do the open-circuit and short-circuit tests measure?',
-          a: 'The open-circuit test, at rated voltage with no load, measures core loss and gives the magnetising branch Rc and Xm. The short-circuit test, at rated current with a small voltage, measures copper loss and gives the series Req and Xeq.',
-        },
-        {
           q: 'Why does an induction motor never reach synchronous speed?',
           a: 'Its rotor currents are induced by the field sweeping past the rotor bars. At synchronous speed the bars would move with the field, nothing would be induced and there would be no torque, so under any load the rotor runs a little slower: that difference is the slip.',
+        },
+        {
+          q: 'Why does a DC motor draw so much current when it starts?',
+          a: 'At standstill it makes no back EMF (Ea = kΦω = 0), so only the small armature resistance limits the current. A starter adds series resistance until the motor speeds up.',
+        },
+        {
+          q: 'Why does a stepping motor lose steps at high speed?',
+          a: 'Its windings are inductive, so at a high step rate the current cannot rise before the phase is switched off. With less current there is less torque, and once the load needs more than the motor can pull, the rotor falls behind the field.',
         },
       ],
     },
@@ -1375,7 +1372,12 @@ export const en = {
   },
   machines: {
     chapters: 'Chapters',
-    chapterNames: { transformer: 'Transformer', induction: 'Induction motor' },
+    chapterNames: {
+      transformer: 'Transformer',
+      induction: 'Induction motor',
+      dc: 'DC machine',
+      stepper: 'Stepping motor',
+    },
     path: {
       label: 'Learning path',
       steps: { see: 'See it', why: 'Why it works', model: 'Model it', use: 'Use it' },
@@ -1857,6 +1859,481 @@ export const en = {
           look: 'the power-flow diagram, the speed and the reactive power.',
           why: 'Driven at 1560 rpm, 4 % above synchronous speed, the slip is −4 %: the bars now overtake the field, the induced currents reverse and so does the torque. The air-gap power is −14.41 kW, flowing back to the supply. But the machine still takes 7.24 kvar of reactive power from the supply to keep itself magnetised.',
         },
+      },
+    },
+    dc: {
+      machineTitle: (conn: string) => `DC machine · ${conn} · 220 V · 2 poles`,
+      connNames: {
+        separate: 'separately excited',
+        shunt: 'shunt field',
+        series: 'series field',
+        compound: 'compound field',
+      },
+      connShort: { separate: 'Separate', shunt: 'Shunt', series: 'Series', compound: 'Compound' },
+      stalledShort: 'STALLED: Ea = 0, only Ra limits the current',
+      runawayShort: 'RUNAWAY: speed off the scale (drawn at 3000 rpm)',
+      sparksShort: 'Sparking at the brushes: no interpoles',
+      parts: {
+        frame: {
+          name: 'Yoke and frame',
+          body: 'The steel ring that holds the poles. It is also the return path for the flux from one pole to the other.',
+        },
+        pole: {
+          name: 'Main pole (N, S)',
+          body: 'Laminated steel poles bolted to the yoke. Their curved shoes spread the flux evenly over the armature.',
+        },
+        fieldWinding: {
+          name: 'Field winding',
+          body: 'The coil round each main pole. Its current (the field current If) magnetises the poles and sets the flux Φ.',
+        },
+        interpole: {
+          name: 'Interpole',
+          body: 'A narrow pole between the main poles, wound with a few turns that carry the armature current. It cancels the armature’s own field where the brushes are, so they do not spark.',
+        },
+        armature: {
+          name: 'Armature core',
+          body: 'The rotating stack of thin steel discs, slotted round the rim. It turns in the flux, which is what makes the voltage Ea.',
+        },
+        conductors: {
+          name: 'Armature winding',
+          body: 'Copper conductors in the slots, joined into coils that end on the commutator. They carry the armature current Ia. ⊙ is current towards you, ⊗ away.',
+        },
+        commutator: {
+          name: 'Commutator',
+          body: 'A ring of copper segments, insulated from each other with mica, one pair per coil. It turns with the armature and swaps each coil’s connection as the coil passes the brushes.',
+        },
+        brush: {
+          name: 'Carbon brushes (+, −)',
+          body: 'Blocks of carbon pressed onto the commutator by springs. They are fixed, so they always connect to the coils that are in the same place: at the neutral axis, halfway between the poles.',
+        },
+        shaft: {
+          name: 'Shaft',
+          body: 'Carries the armature and the commutator, and delivers the torque to the load (or takes it from an engine when generating).',
+        },
+      },
+      numbers: {
+        speed: 'Speed',
+        ia: 'Armature current Ia',
+        ea: 'Back EMF Ea',
+        eaGen: 'Generated EMF Ea',
+        delivered: 'Delivered to the line',
+        torque: 'Torque',
+      },
+      live: {
+        running: (n: string, ia: string, ea: string, mode: string) =>
+          `${mode}: ${n} rpm, armature current ${ia} A, EMF ${ea} V.`,
+        stalled: (ia: string) => `Stalled: armature current ${ia} A.`,
+      },
+      calc: { connection: (name: string) => `${name.charAt(0).toUpperCase()}${name.slice(1)}` },
+      controls: {
+        mode: {
+          label: 'Works as a',
+          motor: 'Motor',
+          generator: 'Generator',
+          motorOnly: 'Series and compound machines are shown as motors only.',
+        },
+        conn: 'Field connection',
+        load: 'Shaft torque (< 0: driven)',
+        loadMotor: 'Load torque',
+        rf: 'Field rheostat Rf (higher: weaker field)',
+        duty: 'Armature voltage (chopper duty)',
+        fieldBreak: 'Break the field circuit',
+        fieldReconnect: 'Reconnect the field',
+        interpoles: { label: 'Interpoles', on: 'Fitted', off: 'Removed' },
+      },
+      warn: {
+        stalled: (ia: string) =>
+          `The load needs more torque than the machine can give, so it stops. With no speed there is no back EMF, and ${ia} A flows: the armature would overheat in seconds.`,
+        overspeed:
+          'Above 2500 rpm: the armature could fly apart. A real machine trips on overspeed.',
+        fieldOpen:
+          'The field is broken. Only a trace of flux is left, so the armature must spin enormously fast to make enough back EMF: it runs away.',
+        fieldOpenStall:
+          'With the field broken there is too little flux for torque, so the motor stalls and draws its full starting current.',
+        series:
+          'A lightly loaded series motor runs away: little current means little flux, so the speed climbs until something breaks. Never run one without a load.',
+      },
+      see: {
+        title: 'See it: a DC machine, cut open',
+        intro:
+          'This is a two-pole DC machine seen along the shaft. The fixed part makes a steady magnetic field; the turning part, the armature, carries current. Hover or tap a part to find it in the picture, in the circuit and in the equations.',
+        watch:
+          'Watch the conductors: everything under the N pole carries current one way (⊙), everything under the S pole the other way (⊗), even though the armature keeps turning. That fixed pattern is the commutator’s work, and it is why the torque always pushes the same way.',
+      },
+      why: {
+        title: 'Why it works: a current in a field feels a force',
+        force:
+          'A wire carrying current across a magnetic field is pushed sideways. Put a coil on a shaft between two poles, and the push on one side is up, on the other side down: the coil turns.',
+        forceDefs: {
+          F: ['F', 'force on the wire, in newtons (N)'],
+          B: ['B', 'flux density of the field, in teslas (T)'],
+          I: ['I', 'current in the wire, in amperes (A)'],
+          L: ['L', 'length of wire inside the field, in metres (m)'],
+        },
+        commutator:
+          'But after half a turn each side of the coil is under the other pole. If its current kept the same direction, the force would now turn it back. Try both ways of connecting the coil:',
+        collect: {
+          label: 'Connect the coil through',
+          rings: 'Slip rings',
+          commutator: 'A commutator',
+        },
+        coilsLabel: 'Coils',
+        withRings:
+          'Slip rings keep the coil connected the same way. Its torque reverses every half turn, so it only rocks; turned by hand it makes AC: the voltage in a turning coil is always AC.',
+        withCommutator:
+          'The commutator swaps the coil’s connection just as it passes the neutral axis. The torque always acts the same way, and the brushes see the coil’s AC flipped into DC pulses. More coils, spaced round the armature, fill in the dips.',
+        equations:
+          'A whole armature is many coils, so the push and the voltage add up. Two equations describe every DC machine:',
+        defs: {
+          Ea: ['Ea', 'EMF made in the armature, in volts (V)'],
+          k: ['k', 'machine constant: turns, poles and paths (no unit)'],
+          Phi: ['Φ', 'flux per pole, in webers (Wb)'],
+          omega: ['ω', 'speed, in radians per second (rad/s); n in rpm = 60ω/2π'],
+          Ia: ['Ia', 'armature current, in amperes (A)'],
+          T: ['T', 'torque on the armature, in newton-metres (N·m)'],
+        },
+        now: (kphi: string, w: string, ea: string, ia: string, torque: string) =>
+          `now: kΦ = ${kphi} V·s/rad, ω = ${w} rad/s → Ea = ${ea} V;  Ia = ${ia} A → T = ${torque} N·m`,
+        noIa: 'Notice that Ia is not in the first equation. Many students expect more current to mean more voltage, because the armature is “where the current is”. But the EMF is made by conductors moving through the flux: only speed and flux set it. The current changes the voltage at the terminals (through the drop Ia·Ra), not Ea itself. Load the motor and Ea falls only because the speed falls.',
+      },
+      builder: {
+        coilEmf: 'coil EMF',
+        brushV: 'brush voltage',
+        mean: 'average',
+        angle: 'coil angle',
+        force: 'F = B·I·L',
+        torque: 'torque',
+        ripple: (pct: string) => `ripple ${pct} % of the average`,
+        rings: 'slip rings: the brushes see AC',
+        commutator: 'commutator',
+        drag: 'Drag the coil round (or use the arrow keys) to set its angle. It turns by itself while playing.',
+      },
+      model: {
+        title: 'Model it: an EMF behind a resistance',
+        intro:
+          'Electrically the armature is a voltage source Ea in series with its resistance Ra (the copper of the winding, plus the brushes). The field winding is a coil connected one of four ways. Pick a connection: its circuit and its speed–torque curve are side by side.',
+        conns: {
+          separate:
+            'Separately excited: the field has its own supply, so the flux stays fixed whatever you do to the armature. The speed falls only a little with load, and you can set the speed by the armature voltage alone.',
+          shunt:
+            'Shunt: the field is across the same supply as the armature. On a stiff supply that is the same as separate excitation: nearly constant speed. The line current is the armature current plus the field current.',
+          series:
+            'Series: the field carries the armature current itself, so the flux grows with the load. Huge torque at low speed (cranes, traction, starter motors), but the speed soars as the load falls.',
+          compound:
+            'Compound: a shunt field plus a few series turns that strengthen it under load. The speed droops more than a shunt motor’s, but without the series motor’s runaway at light load.',
+        },
+        kclMotor: (il: string, ia: string, iff: string) =>
+          `IL = Ia + If: ${il} A = ${ia} A + ${iff} A`,
+        kclGen: (ia: string, il: string, iff: string) =>
+          `Ia = IL + If: ${ia} A = ${il} A + ${iff} A (the armature feeds the line and its own field)`,
+        kclNone: (ia: string) => `One loop: the line current is the armature current, ${ia} A.`,
+        mode: 'Flip “Works as a” to Generator and watch the Ia arrow turn round. The speed, the field and the polarity at the brushes stay the same; only the current reverses, because Ea is now larger than VT and pushes current out into the line.',
+        elements: {
+          armature: {
+            name: 'Ea',
+            body: 'the voltage made by the armature turning in the flux: the armature core and its speed.',
+          },
+          conductors: {
+            name: 'Ra',
+            body: 'the resistance of the armature winding: the copper in the slots.',
+          },
+          fieldWinding: {
+            name: 'Rf and the field coil',
+            body: 'the field winding on the poles, with its rheostat.',
+          },
+          brush: {
+            name: '+ and −',
+            body: 'the brushes: where the armature circuit meets the outside world.',
+          },
+        },
+      },
+      circuit: {
+        supply: 'VT',
+        fieldSupply: 'field supply 220 V',
+        field: 'field',
+        seriesField: 'series field',
+        caption: 'Hover an element to find it in the machine.',
+      },
+      curve: {
+        title: 'Speed against torque',
+        speed: 'rpm',
+        torque: 'shaft torque, N·m',
+        safe: 'safe limit 2500 rpm',
+        runaway: 'runs away',
+        ghost: 'dashed: full field, full voltage',
+        drag: 'Drag the operating point sideways (or use the arrow keys) to change the load.',
+        motoring: 'motor',
+        generating: 'generator',
+      },
+      use: {
+        title: 'Use it: speed, starting and control',
+        curve:
+          'The machine settles where its curve meets the load. For a shunt motor the curve is nearly flat: from 1121 rpm at no load to 1000 rpm at 50 A.',
+        weakTitle: 'Weaker field, higher speed',
+        weak: 'Turn up the field rheostat. Less field current means less flux, so the armature must spin faster to make the same back EMF. The torque per ampere also falls, so the current rises to carry the same load. This is how DC motors run above their rated speed.',
+        dangerTitle: 'Two ways to destroy a DC motor',
+        fieldLoss:
+          'Losing the field. If the field circuit breaks while running, only a little residual flux is left. With a light load the motor races to a dangerous speed; with a heavy one it stalls and draws its full starting current. Motor starters include a field-failure trip for this reason.',
+        seriesLight:
+          'Running a series motor without a load. Its flux comes from the load current, so with no load there is almost no flux and almost no limit on the speed. Series motors are always coupled solidly to their load, never by a belt that might slip off.',
+        startTitle: 'Starting',
+        start:
+          'At the moment of switching on, the armature is not turning, so Ea = kΦω = 0. Nothing opposes the supply but Ra, which is small on purpose: the current would be enormous. A starter puts resistance in series and cuts it out step by step as the back EMF builds up.',
+        pwmTitle: 'Speed control with a chopper (PWM)',
+        pwm: 'With a separate field, the speed follows the armature voltage almost proportionally. A chopper sets it efficiently: it switches the full voltage on and off thousands of times a second, and the armature’s inductance smooths the current, so the motor responds to the average. Small permanent-magnet motors are controlled the same way.',
+        pwmNow: (duty: number, v: string, n: string) =>
+          `Duty ${duty} % → average ${v} V → ${n} rpm at this load.`,
+        pwmSwitch: 'Switch to a separately excited field to try it',
+        reactionTitle: 'Armature reaction and interpoles',
+        reaction:
+          'The armature current makes a magnetic field of its own, at right angles to the main field. Together they twist the field round, so the place where the conductors cut no flux moves away from the brushes. The coils being switched then still have voltage in them, and the brushes spark. Interpoles, wound with the armature current, cancel that field at the brushes.',
+        pm: 'A permanent-magnet DC motor, as in toys, fans and robots, is a separately excited machine whose field is a magnet: fixed flux, speed set by the voltage, torque by the current.',
+      },
+      starter: {
+        label: 'Starter resistance',
+        current: 'Ia at switch-on',
+        times: 'Times rated current',
+        torque: 'Starting torque',
+        barLabel: (x: string) => `starting current ${x} times rated`,
+        note: (r: string) =>
+          `Ia = VT / (Ra + Rstarter). About ${r} Ω holds it to twice rated; as the motor speeds up, Ea rises and the starter is cut out step by step.`,
+      },
+      pwm: {
+        title: 'Chopper output',
+        average: (v: string) => `average ${v} V`,
+        time: 'ms',
+      },
+      reaction: {
+        main: 'main field',
+        armature: 'armature field',
+        resultant: 'resultant',
+        neutral: 'magnetic neutral',
+        brushes: 'brushes',
+        interpole: 'interpoles',
+        shift: (deg: string) => `neutral moved ${deg}° away from the brushes: sparking`,
+        clean: 'interpoles cancel it at the brushes: clean switching',
+      },
+      try: {
+        loadUp: {
+          title: 'Load the shunt motor',
+          look: 'the speed, the armature current and the conductor symbols.',
+          why: 'Raise the load to 150 N·m. The flux is fixed, so T = kΦIa needs more current: Ia rises from 48 to 80.7 A and the conductor symbols grow. The extra Ia·Ra drop takes only 16 V from Ea, so the speed falls just from 1000 to 917 rpm. That is why shunt motors are called constant-speed motors.',
+        },
+        generate: {
+          title: 'Make it a generator',
+          look: 'the Ia and IL arrows in the circuit, and the conductor symbols in the machine.',
+          why: 'Driving the shaft harder than the load turns the machine into a generator, still turning the same way. The speed rises to 1255 rpm, so Ea = 246 V, more than the 220 V line: current is pushed out. Ia reverses to 52 A out of the armature; 2 A of it feeds the field and 50 A goes to the line, so Ia = IL + If.',
+        },
+        weakField: {
+          title: 'Weaken the field',
+          look: 'the speed, the field current and the dashed full-field curve.',
+          why: 'Rf goes from 110 to 165 Ω, so If falls from 2 A to 1.33 A and the flux to two-thirds. To make enough back EMF with less flux, the armature must turn faster: 1408 rpm instead of 1000. With less flux each ampere makes less torque, so Ia rises from 48 to 72 A to carry the same load.',
+        },
+        seriesLight: {
+          title: 'Unload a series motor',
+          look: 'the speed and the warning.',
+          why: 'With only 5 N·m of load a series motor takes just 12.4 A, so its field, which is that same current, is weak. It must spin at about 4200 rpm to make enough back EMF: far past the safe 2500 rpm, and climbing further as the load falls. At full load it runs at about 980 rpm.',
+        },
+        start: {
+          title: 'Switch it on without a starter',
+          look: 'the starting current in the starter panel, then move its slider.',
+          why: 'At standstill Ea = 0, so only Ra = 0.5 Ω limits the current: 220/0.5 = 440 A, more than nine times rated. Slide the starter resistance to about 1.8 Ω and the current falls to about 96 A, twice rated, still giving about 180 N·m to get going.',
+        },
+      },
+      aria: {
+        scene: (conn: string, n: string, ia: string, ea: string, mode: string) =>
+          `DC machine, ${conn}, working as a ${mode.toLowerCase()}: ${n} rpm, armature current ${ia} A, EMF ${ea} V. Field poles N on the left and S on the right; conductors under the N pole carry current one way and under the S pole the other.`,
+        builder: (collect: string, coils: number) =>
+          `One coil between two poles, connected through ${collect.toLowerCase()}, with ${coils} coil${coils > 1 ? 's' : ''}, and its voltage over one turn. Arrow keys turn the coil.`,
+        circuit: (conn: string, ia: string, ea: string) =>
+          `Circuit of the ${conn} machine: armature current ${ia} A, EMF ${ea} V.`,
+        curve: (conn: string, n: string, tl: string) =>
+          `Speed against torque for the ${conn} machine; operating point ${n} rpm at ${tl} N·m.`,
+        pwm: (duty: number, v: string) => `Chopper voltage, duty ${duty} %, average ${v} V.`,
+        reaction: (on: boolean, ia: string) =>
+          `Armature reaction at ${ia} A armature current, interpoles ${on ? 'fitted' : 'removed'}.`,
+      },
+    },
+    stepper: {
+      machineTitle: (spr: number, poles: number) =>
+        `Two-phase stepping motor · ${spr} steps/rev · ${poles}-pole magnet rotor`,
+      realTime: 'real time',
+      losingShort: 'LOSING STEPS: the load is more than the motor can pull',
+      modes: { wave: 'Wave', full: 'Full step', half: 'Half step' },
+      parts: {
+        frame: {
+          name: 'Frame and stator yoke',
+          body: 'The steel ring that holds the four stator poles and carries their flux round from one to the next.',
+        },
+        pole: {
+          name: 'Stator pole',
+          body: 'A laminated steel tooth pointing at the rotor. When its winding is on it becomes an electromagnet: S where it attracts the rotor’s N poles, N on the pole opposite.',
+        },
+        winding: {
+          name: 'Phase winding (A, B)',
+          body: 'Coils on the poles. Phase A is wound on the top and bottom poles, phase B on the left and right. The driver switches each phase on, off or reversed, in a fixed sequence.',
+        },
+        rotor: {
+          name: 'Magnet rotor',
+          body: 'A permanent magnet with N and S poles round its rim. The white mark is one of its N poles: watch it move one step at a time.',
+        },
+        shaft: {
+          name: 'Shaft',
+          body: 'Turns with the rotor. Each pulse from the driver turns it by exactly one step angle, as long as the load is not too large.',
+        },
+      },
+      numbers: {
+        stepAngle: 'Step angle',
+        speed: 'Speed',
+        pullOut: 'Pull-out torque',
+        lag: 'Lag behind the field',
+        slipping: 'slipping',
+      },
+      live: {
+        running: (rate: string, angle: string, rpm: string, lag: string) =>
+          `${rate} steps per second, ${angle}° per step, ${rpm} rpm, ${lag}° behind.`,
+        losing: (load: string, po: string) =>
+          `Losing steps: load ${load} mN·m is above the pull-out torque ${po} mN·m.`,
+      },
+      calc: {
+        rotor: (pairs: number) => `rotor: Nr = ${pairs} pole pair${pairs > 1 ? 's' : ''}`,
+        steps: 'full steps per rev',
+        sequence: 'sequence',
+        losing: 'load above pull-out torque: the rotor cannot keep up and loses steps',
+      },
+      controls: {
+        stepBack: '◀ one step',
+        stepForward: 'one step ▶',
+        mode: 'Drive sequence',
+        rate: 'Step rate (steps per second)',
+        load: 'Load torque',
+        dir: 'Direction',
+        cw: 'Clockwise',
+        ccw: 'Anticlockwise',
+        spr: 'Rotor',
+        sprOption: (n: number, deg: string) => `${n} steps (${deg}°)`,
+      },
+      warn: {
+        overHolding: (h: string) =>
+          `The load is more than even the holding torque (${h} mN·m): the motor cannot hold its position, let alone step.`,
+        losing: (po: string, rate: string) =>
+          `At ${rate} steps/s the motor can pull only ${po} mN·m. The field moves on without the rotor, and the position is lost: nothing tells the driver.`,
+      },
+      see: {
+        title: 'See it: a stepping motor, cut open',
+        intro:
+          'A stepping motor turns in exact steps instead of spinning freely. Its stator has four poles wound as two phases, A and B; its rotor is a permanent magnet. Hover or tap a part to find it.',
+        watch:
+          'Watch the poles that are switched on (their winding shows current, ⊙ and ⊗) and the white mark on the rotor. Each time the driver moves on one state, the rotor’s nearest N pole is pulled under the new S pole, and the mark jumps by one step angle. The violet arrow is the stator field.',
+        sequenceTitle: 'The drive sequence',
+        sequence:
+          'The driver repeats a fixed list of states. “A+” means phase A on with current one way, “A−” the other way. The motor turns one step per state, and runs backwards if the list is read backwards.',
+        sequenceNote: (mode: string, angle: string) =>
+          `${mode}: each state moves the rotor ${angle}°.`,
+      },
+      why: {
+        title: 'Why it works: magnets line up',
+        attract:
+          'Opposite poles attract. An energised stator pole is a magnet too, so it pulls the nearest opposite rotor pole into line with it, and holds it there. That resting place is called a detent.',
+        curve:
+          'Turn the rotor away from its detent and the stator pulls it back, harder the further you turn it, up to a peak one full step away. Beyond two full steps it is pulled on to the next detent instead. Drag the point to twist the rotor by hand and watch the machine above.',
+        defs: {
+          T: ['T', 'torque pulling the rotor back, in newton-metres (N·m)'],
+          Th: ['Th', 'holding torque: the peak of the curve (N·m)'],
+          Nr: ['Nr', 'rotor pole pairs (no unit)'],
+          theta: ['θe', 'how far the shaft is from its detent, in degrees'],
+        },
+        step: 'Each state of the sequence turns the stator field by a quarter of a magnetic cycle, so the rotor moves a quarter of a pole pair: the more rotor poles, the smaller the step. A load does not stop the motor, it just holds the rotor a little behind its detent, as far as it takes for the pull to match the load.',
+        now: (pairs: number, spr: number, angle: string) =>
+          `now: Nr = ${pairs} → ${spr} steps per revolution → ${angle}° per step`,
+      },
+      torqueAngle: {
+        title: 'Torque against angle from the detent',
+        angle: 'shaft angle from detent',
+        torque: 'mN·m',
+        holding: (v: string) => `peak ${v} mN·m`,
+        load: (v: string) => `load ${v} mN·m`,
+        detent: 'rests here',
+        fullStep: 'one full step',
+        drag: 'Drag the point to turn the rotor by hand (or use the arrow keys; Enter lets go). Let go and it springs back to rest.',
+        now: (deg: string, v: string) => `${deg}° → ${v} mN·m`,
+      },
+      model: {
+        title: 'Model it: each phase is R and L',
+        intro:
+          'Each phase winding is a coil of copper: a resistance R and an inductance L in series. When the driver switches it on, the current cannot jump: it rises towards V/R along an exponential with time constant τ = L/R. Here R = 10 Ω, L = 20 mH and V = 12 V, so τ = 2 ms and the full current is 1.2 A.',
+        now: (rate: string, pct: string) =>
+          `at ${rate} steps/s the mean current while on is ${pct} % of full`,
+        torque:
+          'The torque goes with the current. At a few steps per second each phase is on for a long time compared with τ, so the current reaches 1.2 A and the motor gives its full torque. At hundreds of steps per second the phase is switched off again before the current has risen, and the torque falls.',
+        driver:
+          'Real drivers fight this by using a higher supply voltage and limiting the current electronically (a chopper drive), so the current rises faster. The winding’s back EMF, which grows with speed, takes more torque away at high rates still.',
+      },
+      phase: {
+        title: 'Phase A current',
+        time: 'ms',
+        current: 'A',
+        full: (a: string) => `V/R = ${a} A`,
+        on: 'shaded: phase switched on',
+        tau: (ms: string) => `τ = ${ms} ms`,
+      },
+      pullOut: {
+        title: 'Pull-out torque against step rate',
+        rate: 'steps per second (log scale)',
+        torque: 'mN·m',
+        runs: 'keeps step',
+        loses: 'loses steps',
+        drag: 'Drag the point: sideways sets the step rate, up and down the load (or use the arrow keys).',
+      },
+      use: {
+        title: 'Use it: how fast, how much load',
+        curve:
+          'The pull-out curve is the most load the motor can carry at each step rate without losing steps. Keep the operating point under the curve, with a margin: a stepping motor has no feedback, so a lost step is never corrected.',
+        modesTitle: 'Wave, full step or half step',
+        modes:
+          'Wave drive switches one phase on at a time: simple, but only 1/√2 of the torque. Full step switches both phases on, for the full holding torque. Half step alternates between the two: twice as many positions (finer movement and smoother running) at the cost of uneven torque.',
+        openLoopTitle: 'Open loop',
+        openLoop:
+          'A stepping motor’s position is known by counting pulses, with no sensor at all. This is why they are used in 3D printers, plotters and camera lenses. Accelerate gently (a ramp of step rates) and keep under the pull-out curve, and the count stays true.',
+        compare:
+          'Compare the DC machine: it runs smoothly at any speed and needs feedback to hold a position. The stepping motor holds a position by itself, but only in steps, and only below its pull-out curve.',
+      },
+      try: {
+        oneStep: {
+          title: 'Watch one step',
+          look: 'the energised poles and the white mark on the rotor.',
+          why: 'At one step a second you can follow it. In full step two phases are on; the rotor’s N poles settle where those two S faces pull equally. The next state turns the field a quarter of a cycle, and the rotor follows by 18°, a quarter of its pole-pair pitch of 72°: 20 steps per revolution, 3 rpm.',
+        },
+        halfStep: {
+          title: 'Switch to half step',
+          look: 'the step angle and the number of coils on at each state.',
+          why: 'Half step puts a one-phase state between each pair of two-phase states, so the field turns only an eighth of a cycle each time: 9° per step and 40 positions per revolution. The holding torque now alternates between 60 mN·m (two phases on) and 42 mN·m (one).',
+        },
+        loadLag: {
+          title: 'Put a load on it',
+          look: 'the torque–angle curve and where the rotor rests.',
+          why: 'With 30 mN·m of load the rotor settles where the pull back equals the load: half the 60 mN·m peak, so sin(5θ) = 0.5 and it sits 6° behind its detent. Raise the load and it sits further behind, up to one full step (18°) at the peak. Beyond that it is pulled out of step.',
+        },
+        speedUp: {
+          title: 'Step too fast',
+          look: 'the pull-out curve and the warning.',
+          why: 'At 1000 steps/s each phase is on for only 2 ms, one time constant, so its current averages just 37 % of full. The pull-out torque falls to 22 mN·m, below the 30 mN·m load: the motor loses steps. Drag the point left: below about 600 steps/s it keeps step again.',
+        },
+        wave: {
+          title: 'Try wave drive under load',
+          look: 'the three curves at 200 steps/s.',
+          why: 'Wave drive has one phase on at a time, so its holding torque is only 42 mN·m, and each phase has only one step’s time to build up current. At 200 steps/s it pulls just 27 mN·m and loses steps; full step pulls 48 mN·m at the same rate and keeps going.',
+        },
+      },
+      aria: {
+        scene: (spr: number, mode: string, rate: string, angle: string, losing: boolean) =>
+          `Two-phase stepping motor with ${spr} steps per revolution, ${mode.toLowerCase()} drive at ${rate} steps per second, ${angle}° per step${losing ? ', losing steps' : ''}. Four stator poles around a magnet rotor; the energised poles pull the rotor into line.`,
+        torqueAngle: (po: string, load: string) =>
+          `Torque against angle from the detent, peak ${po} mN·m, load ${load} mN·m. Arrow keys twist the rotor.`,
+        phase: (rate: string, pct: string) =>
+          `Phase current at ${rate} steps per second: mean ${pct} % of full current while switched on.`,
+        pullOut: (rate: string, load: string, po: string) =>
+          `Pull-out torque against step rate; operating point ${rate} steps per second, load ${load} mN·m, pull-out ${po} mN·m. Arrow keys move it.`,
       },
     },
   },

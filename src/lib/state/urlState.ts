@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import {
   CircuitStateSchema,
   ConvolutionStateSchema,
-  DcMotorStateSchema,
   FourierPresetSchema,
   PredictFlagSchema,
   RelayStateSchema,
@@ -10,24 +9,25 @@ import {
   AcStateSchema,
   SensorsStateSchema,
   ElectronicsStateSchema,
-  StepperStateSchema,
   WheatstoneStateSchema,
   ModuleViewStateSchema,
   type ModuleViewState,
   type CircuitState,
   type ConvolutionState,
-  type DcMotorState,
   type FourierState,
   type RelayState,
   type SimulatorState,
   type AcState,
   type SensorsState,
   type ElectronicsState,
-  type StepperState,
   TransformerStateSchema,
   type TransformerState,
   InductionStateSchema,
+  DcStateSchema,
+  StepperStateSchema,
   type InductionState,
+  type DcState,
+  type StepperState,
   type WheatstoneState,
 } from './schemas';
 
@@ -326,50 +326,6 @@ export function encodeModuleViewState(state: ModuleViewState): URLSearchParams {
   return new URLSearchParams({ view: state.view });
 }
 
-export function decodeDcMotorState(params: URLSearchParams): DcMotorState {
-  const raw = {
-    voltage: num(params, 'voltage'),
-    armatureResistance: num(params, 'ra'),
-    motorConstant: num(params, 'k'),
-    loadTorque: num(params, 'tl'),
-    friction: num(params, 'b'),
-    duty: num(params, 'duty'),
-  };
-  const result = DcMotorStateSchema.safeParse(raw);
-  return result.success ? result.data : DcMotorStateSchema.parse({});
-}
-
-export function encodeDcMotorState(state: DcMotorState): URLSearchParams {
-  const params = new URLSearchParams();
-  params.set('voltage', state.voltage.toFixed(2));
-  params.set('ra', state.armatureResistance.toFixed(3));
-  params.set('k', state.motorConstant.toFixed(4));
-  params.set('tl', state.loadTorque.toFixed(4));
-  params.set('b', state.friction.toFixed(5));
-  params.set('duty', state.duty.toFixed(0));
-  return params;
-}
-
-export function decodeStepperState(params: URLSearchParams): StepperState {
-  const raw = {
-    stepRate: num(params, 'rate'),
-    stepsPerRev: num(params, 'spr'),
-    direction: params.get('dir') ?? undefined,
-    mode: params.get('step') ?? undefined,
-  };
-  const result = StepperStateSchema.safeParse(raw);
-  return result.success ? result.data : StepperStateSchema.parse({});
-}
-
-export function encodeStepperState(state: StepperState): URLSearchParams {
-  const params = new URLSearchParams();
-  params.set('rate', state.stepRate.toFixed(2));
-  params.set('spr', String(state.stepsPerRev));
-  params.set('dir', state.direction);
-  params.set('step', state.mode);
-  return params;
-}
-
 export function decodeRelayState(params: URLSearchParams): RelayState {
   const raw = {
     coilVoltage: num(params, 'cv'),
@@ -471,5 +427,64 @@ export function encodeInductionState(state: InductionState): URLSearchParams {
   params.set('start', state.start);
   params.set('soft', String(state.soft));
   params.set('ph', state.phases);
+  return params;
+}
+
+export function decodeDcState(params: URLSearchParams): DcState {
+  return decodeFieldwise(DcStateSchema, {
+    step: params.get('step') ?? undefined,
+    conn: params.get('conn') ?? undefined,
+    tl: num(params, 'tl'),
+    rf: num(params, 'rf'),
+    field: params.get('field') ?? undefined,
+    duty: num(params, 'duty'),
+    rst: num(params, 'rst'),
+    coils: num(params, 'coils'),
+    comm: params.get('comm') ?? undefined,
+    ip: params.get('ip') ?? undefined,
+  });
+}
+
+export function encodeDcState(state: DcState): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('step', state.step);
+  params.set('conn', state.conn);
+  params.set('tl', String(state.tl));
+  params.set('rf', String(state.rf));
+  params.set('field', state.field);
+  params.set('duty', String(state.duty));
+  params.set('rst', String(state.rst));
+  params.set('coils', String(state.coils));
+  params.set('comm', state.comm);
+  params.set('ip', state.ip);
+  return params;
+}
+
+/**
+ * The stepping motor used to live at /actuators/stepper-motor, where `step=full|half`
+ * was the drive mode. Old links still carry it, so a drive mode found in `step`
+ * becomes `mode` and the learning path starts at the beginning.
+ */
+export function decodeStepperState(params: URLSearchParams): StepperState {
+  const step = params.get('step') ?? undefined;
+  const legacyMode = step === 'full' || step === 'half' ? step : undefined;
+  return decodeFieldwise(StepperStateSchema, {
+    step: legacyMode ? undefined : step,
+    mode: params.get('mode') ?? legacyMode,
+    rate: num(params, 'rate'),
+    spr: num(params, 'spr'),
+    dir: params.get('dir') ?? undefined,
+    load: num(params, 'load'),
+  });
+}
+
+export function encodeStepperState(state: StepperState): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('step', state.step);
+  params.set('mode', state.mode);
+  params.set('rate', String(state.rate));
+  params.set('spr', String(state.spr));
+  params.set('dir', state.dir);
+  params.set('load', String(state.load));
   return params;
 }

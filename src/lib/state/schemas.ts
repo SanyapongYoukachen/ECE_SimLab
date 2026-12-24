@@ -170,33 +170,9 @@ export const ModuleViewStateSchema = z.object({
 });
 export type ModuleViewState = z.infer<typeof ModuleViewStateSchema>;
 
-export const ActuatorTabSchema = z.enum(['dcmotor', 'stepper', 'relay']);
+/** Actuator topics. The DC motor and stepping motor moved to Electrical machines. */
+export const ActuatorTabSchema = z.enum(['relay']);
 export type ActuatorTab = z.infer<typeof ActuatorTabSchema>;
-
-export const DcMotorStateSchema = z.object({
-  voltage: z.number().min(0).max(48).default(12),
-  armatureResistance: z.number().min(0.1).max(50).default(2),
-  motorConstant: z.number().min(0.005).max(0.5).default(0.05),
-  loadTorque: z.number().min(0).max(2).default(0.02),
-  friction: z.number().min(0).max(0.02).default(0.001),
-  /** PWM duty cycle in percent; 100 is plain DC, so links from before PWM existed still reproduce. */
-  duty: z.number().min(0).max(100).default(100),
-});
-export type DcMotorState = z.infer<typeof DcMotorStateSchema>;
-
-export const StepperDirectionSchema = z.enum(['cw', 'ccw']);
-export type StepperDirection = z.infer<typeof StepperDirectionSchema>;
-
-export const StepperModeSchema = z.enum(['full', 'half']);
-export type StepperMode = z.infer<typeof StepperModeSchema>;
-
-export const StepperStateSchema = z.object({
-  stepRate: z.number().min(0).max(20).default(4),
-  stepsPerRev: z.number().int().min(4).max(200).default(24),
-  direction: StepperDirectionSchema.default('cw'),
-  mode: StepperModeSchema.default('full'),
-});
-export type StepperState = z.infer<typeof StepperStateSchema>;
 
 export const RelayStateSchema = z.object({
   coilVoltage: z.number().min(0).max(24).default(5),
@@ -208,7 +184,7 @@ export const RelayStateSchema = z.object({
 export type RelayState = z.infer<typeof RelayStateSchema>;
 
 /** Electrical Machines: which chapter a topic page opens. */
-export const MachineChapterSchema = z.enum(['transformer', 'induction']);
+export const MachineChapterSchema = z.enum(['transformer', 'induction', 'dc', 'stepper']);
 export type MachineChapter = z.infer<typeof MachineChapterSchema>;
 
 /** The four stops of every machine chapter's learning path. */
@@ -252,6 +228,47 @@ export const InductionStateSchema = z.object({
     .default('abc'),
 });
 export type InductionState = z.infer<typeof InductionStateSchema>;
+
+export const DcConnectionSchema = z.enum(['separate', 'shunt', 'series', 'compound']);
+
+export const DcStateSchema = z.object({
+  step: MachineStepSchema.default('see'),
+  conn: DcConnectionSchema.default('shunt'),
+  /**
+   * Shaft load torque, N·m; negative means the shaft is driven (generating, separate and
+   * shunt only). The default makes the shunt motor take 50 A from the line (Ia = 48 A).
+   */
+  tl: z.number().min(-150).max(200).default(88.84),
+  /** Shunt field circuit resistance, Ω: raising it weakens the field. */
+  rf: z.number().min(110).max(330).default(110),
+  /** The field circuit intact, or broken. */
+  field: z.enum(['on', 'open']).default('on'),
+  /** Armature voltage, % of the 220 V bus (chopper duty). */
+  duty: z.number().int().min(5).max(100).default(100),
+  /** Starter resistance in the armature circuit at switch-on, Ω. */
+  rst: z.number().min(0).max(5).default(0),
+  /** Coils on the armature in the commutator builder. */
+  coils: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]).default(1),
+  /** Collect the coil's voltage through a commutator, or through slip rings. */
+  comm: z.enum(['commutator', 'rings']).default('commutator'),
+  /** Interpoles fitted, in the armature-reaction view. */
+  ip: z.enum(['on', 'off']).default('on'),
+});
+export type DcState = z.infer<typeof DcStateSchema>;
+
+export const StepperStateSchema = z.object({
+  step: MachineStepSchema.default('see'),
+  /** Wave (one phase on), full step (two on) or half step (alternating). */
+  mode: z.enum(['wave', 'full', 'half']).default('full'),
+  /** Steps per second. */
+  rate: z.number().min(1).max(2000).default(2),
+  /** Full steps per revolution: 4 × the rotor's pole pairs (1, 5 or 9 here). */
+  spr: z.union([z.literal(4), z.literal(20), z.literal(36)]).default(20),
+  dir: z.enum(['cw', 'ccw']).default('cw'),
+  /** Load torque on the shaft, N·m. */
+  load: z.number().min(0).max(0.08).default(0),
+});
+export type StepperState = z.infer<typeof StepperStateSchema>;
 
 /** Instructor lecture-mode flag: when true, prediction gates are skipped entirely. */
 export const PredictFlagSchema = z
