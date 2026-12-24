@@ -1137,6 +1137,49 @@ input {
   max-width: 100%;
   border-radius: 4px;
 }
+
+/* Two views side by side on wide screens (circuit and curve), stacked on narrow ones. */
+.machine-split {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 900px) {
+  .machine-split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* A drive sequence, as a row of numbered states. */
+.machine-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: seq;
+}
+.machine-sequence li {
+  counter-increment: seq;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.machine-sequence li::before {
+  content: counter(seq) '. ';
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
+}
+
+/* A canvas the student drags: no page scroll while dragging, a visible keyboard focus. */
+.machine-drag {
+  touch-action: none;
+  border-radius: 0.5rem;
+  cursor: grab;
+}
+.machine-drag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .machine-start-head,
   .machine-start-row {

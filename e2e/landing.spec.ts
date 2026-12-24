@@ -84,12 +84,12 @@ test.describe('search engine surface', () => {
       '/simulator',
       '/electronics/pn-junction',
       '/actuators',
-      '/actuators/dc-motor',
-      '/actuators/stepper-motor',
       '/actuators/relay',
       '/machines',
       '/machines/transformer',
       '/machines/induction-motor',
+      '/machines/dc-machine',
+      '/machines/stepper-motor',
     ]) {
       expect(sitemap).toContain(`${path}</loc>`);
     }

@@ -11,8 +11,14 @@ describe('topic pages', () => {
       expect(topicForMode('circuits', mode)).toBeDefined();
     for (const mode of ['pn', 'diode', 'bjt', 'amp'])
       expect(topicForMode('electronics', mode)).toBeDefined();
-    for (const mode of ['dcmotor', 'stepper', 'relay'])
-      expect(topicForMode('actuators', mode)).toBeDefined();
+    expect(topicForMode('actuators', 'relay')).toBeDefined();
+    // The DC motor and stepping motor moved to Electrical machines.
+    for (const mode of ['dcmotor', 'stepper'])
+      expect(topicForMode('actuators', mode)).toBeUndefined();
+    for (const mode of ['transformer', 'induction', 'dc', 'stepper'])
+      expect(topicForMode('machines', mode)).toBeDefined();
+    expect(findTopic('machines', 'dc-machine')?.mode).toBe('dc');
+    expect(findTopic('machines', 'stepper-motor')?.mode).toBe('stepper');
     expect(findTopic('ac', 'three-phase')?.mode).toBe('threephase');
     expect(findTopic('actuators', 'relay')?.mode).toBe('relay');
     expect(findTopic('ac', 'nope')).toBeUndefined();
@@ -46,6 +52,7 @@ describe('topic pages', () => {
     expect(TOPICS.ac.length).toBe(4);
     expect(TOPICS.circuits.length).toBe(5);
     expect(TOPICS.electronics.length).toBe(4);
-    expect(TOPICS.actuators.length).toBe(3);
+    expect(TOPICS.actuators.length).toBe(1);
+    expect(TOPICS.machines.length).toBe(4);
   });
 });

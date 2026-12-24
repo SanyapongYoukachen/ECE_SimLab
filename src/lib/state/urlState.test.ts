@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { solveWheatstoneBridge } from '@/lib/circuits/wheatstone';
-import { decodeWheatstoneState, encodeWheatstoneState } from './urlState';
-import { WheatstoneStateSchema } from './schemas';
+import {
+  decodeDcState,
+  decodeStepperState,
+  decodeWheatstoneState,
+  encodeDcState,
+  encodeStepperState,
+  encodeWheatstoneState,
+} from './urlState';
+import { DcStateSchema, StepperStateSchema, WheatstoneStateSchema } from './schemas';
 
 describe('Wheatstone URL codec', () => {
   it('round-trips a solved balance point without breaking balance', () => {
@@ -23,5 +30,53 @@ describe('Wheatstone URL codec', () => {
     const params = encodeWheatstoneState(WheatstoneStateSchema.parse({}));
     expect(params.get('r1')).toBe('100');
     expect(params.get('voltage')).toBe('9');
+  });
+});
+
+describe('DC machine URL codec', () => {
+  it('round-trips a configured machine', () => {
+    const state = {
+      ...DcStateSchema.parse({}),
+      conn: 'series' as const,
+      tl: 5,
+      rf: 165,
+      field: 'open' as const,
+      coils: 4 as const,
+      comm: 'rings' as const,
+    };
+    expect(decodeDcState(encodeDcState(state))).toEqual(state);
+  });
+
+  it('falls back field by field on bad values', () => {
+    const s = decodeDcState(new URLSearchParams('conn=nope&tl=abc&rf=-5&duty=50'));
+    const d = DcStateSchema.parse({});
+    expect(s.conn).toBe(d.conn);
+    expect(s.tl).toBe(d.tl);
+    expect(s.rf).toBe(d.rf);
+    expect(s.duty).toBe(50);
+  });
+});
+
+describe('stepping motor URL codec', () => {
+  it('round-trips a configured motor', () => {
+    const state = {
+      ...StepperStateSchema.parse({}),
+      mode: 'wave' as const,
+      rate: 200,
+      spr: 36 as const,
+      dir: 'ccw' as const,
+      load: 0.03,
+    };
+    expect(decodeStepperState(encodeStepperState(state))).toEqual(state);
+  });
+
+  it('reads the old actuator link, where step meant the drive mode', () => {
+    expect(decodeStepperState(new URLSearchParams('step=half')).mode).toBe('half');
+    expect(decodeStepperState(new URLSearchParams('step=full')).mode).toBe('full');
+    expect(decodeStepperState(new URLSearchParams('step=use')).step).toBe('use');
+  });
+
+  it('rejects a rotor this geometry cannot have', () => {
+    expect(decodeStepperState(new URLSearchParams('spr=24')).spr).toBe(20);
   });
 });

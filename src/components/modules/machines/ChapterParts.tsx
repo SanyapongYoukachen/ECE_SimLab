@@ -324,3 +324,12 @@ export function Calculations({ lines }: { readonly lines: readonly string[] }): 
     </div>
   );
 }
+
+/**
+ * A part's name as a drawing callout: without the English term in brackets
+ * that the Thai text gives at first use ("ขดลวดสนาม (field winding)"), which
+ * belongs in the text, not crowding the picture. Brackets holding symbols,
+ * such as "(N, S)" or "(+, −)", stay.
+ */
+export const calloutName = (name: string): string =>
+  name.replace(/\s*\([a-z][a-z -]*\)/g, '').trim();
