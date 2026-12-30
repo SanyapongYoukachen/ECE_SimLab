@@ -16,7 +16,11 @@
  * so two attempts never share visible patterns.
  */
 
-/** Quiz module IDs (the ModuleTabs `moduleId`s), by their 3-bit code. */
+/**
+ * Quiz module IDs (the ModuleTabs `moduleId`s), by their 3-bit code. Append
+ * only: reordering would change what issued codes say. All 8 codes are now
+ * taken, so another quiz module needs a wider field and a new code format.
+ */
 export const ATTEMPT_MODULES = [
   'convolution',
   'fourier',
@@ -25,7 +29,10 @@ export const ATTEMPT_MODULES = [
   'sensors',
   'simulator-wheatstone',
   'electronics',
+  'actuators-relay',
 ] as const;
+
+export type AttemptModuleId = (typeof ATTEMPT_MODULES)[number];
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 /** 2025-01-01T00:00:00Z, the zero of the finish-time field. */
@@ -36,7 +43,7 @@ const FIELDS = { nonce: 16, module: 3, score: 5, total: 5, finished: 24, duratio
 const MAX_DURATION = 2 ** FIELDS.duration - 1;
 
 export interface AttemptResult {
-  readonly moduleId: string;
+  readonly moduleId: AttemptModuleId;
   readonly score: number;
   readonly total: number;
   /** Finish time, ms since the Unix epoch (stored to the minute). */
@@ -97,10 +104,7 @@ function scramble(bits: number[], nonce: number): void {
 }
 
 export function encodeAttempt(r: AttemptResult, name: string, nonce: number): string {
-  const moduleCode = Math.max(
-    0,
-    ATTEMPT_MODULES.indexOf(r.moduleId as (typeof ATTEMPT_MODULES)[number])
-  );
+  const moduleCode = ATTEMPT_MODULES.indexOf(r.moduleId);
   const finished = Math.max(0, Math.round((r.finishedAt - EPOCH_MS) / 60000));
   const duration = Math.min(MAX_DURATION, Math.max(0, Math.round(r.durationS)));
   const fields = [nonce & 0xffff, moduleCode, r.score, r.total, finished, duration];
@@ -144,7 +148,7 @@ export function decodeAttempt(code: string, name: string): DecodedAttempt | null
   const check = take(FIELDS.check);
   const fields = [nonce, moduleCode, score, total, finished, duration];
   return {
-    moduleId: ATTEMPT_MODULES[moduleCode] ?? 'unknown',
+    moduleId: ATTEMPT_MODULES[moduleCode],
     score,
     total,
     finishedAt: EPOCH_MS + finished * 60000,

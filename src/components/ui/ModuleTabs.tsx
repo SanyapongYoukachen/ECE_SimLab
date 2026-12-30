@@ -7,6 +7,7 @@ import { decodeModuleViewState, encodeModuleViewState } from '@/lib/state/urlSta
 import { useUrlSyncedState } from '@/lib/state/useUrlState';
 import { logEvent } from '@/lib/state/telemetry';
 import { PredictionCheck, useCheckProgress } from './PredictionCheck';
+import type { AttemptModuleId } from '@/lib/state/attemptCode';
 import type { PredictionQuestion } from './PredictionGate';
 
 const DEFAULT_VIEW = ModuleViewStateSchema.parse({});
@@ -15,7 +16,7 @@ type View = ModuleViewState['view'];
 const VIEWS: readonly View[] = ['explore', 'quiz'];
 
 interface ModuleTabsProps {
-  readonly moduleId: string;
+  readonly moduleId: AttemptModuleId;
   readonly questions: readonly PredictionQuestion[];
   /** Instructor lecture-mode flag (URL: ?predict=off): no quiz, so no tabs either. */
   readonly disabled: boolean;

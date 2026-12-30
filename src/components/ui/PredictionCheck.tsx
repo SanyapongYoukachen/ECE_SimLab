@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { useLanguage, useMessages } from '@/lib/i18n';
-import { encodeAttempt, newNonce } from '@/lib/state/attemptCode';
+import { encodeAttempt, newNonce, type AttemptModuleId } from '@/lib/state/attemptCode';
 import { logEvent } from '@/lib/state/telemetry';
 import type { PredictionOption, PredictionQuestion } from './PredictionGate';
 
 interface PredictionCheckProps {
-  readonly moduleId: string;
+  readonly moduleId: AttemptModuleId;
   readonly questions: readonly PredictionQuestion[];
   /** Instructor lecture-mode flag (URL: ?predict=off). When true, the whole block is hidden. */
   readonly disabled: boolean;
@@ -363,7 +363,7 @@ function CheckResults({
   headingRef,
   onRetake,
 }: {
-  readonly moduleId: string;
+  readonly moduleId: AttemptModuleId;
   readonly questions: readonly PredictionQuestion[];
   readonly answers: readonly (string | null)[];
   readonly headingRef: React.RefObject<HTMLParagraphElement | null>;
@@ -450,7 +450,7 @@ function AttemptPanel({
   correct,
   total,
 }: {
-  readonly moduleId: string;
+  readonly moduleId: AttemptModuleId;
   readonly correct: number;
   readonly total: number;
 }): React.JSX.Element {

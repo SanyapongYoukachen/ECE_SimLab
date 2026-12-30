@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { decodeAttempt, encodeAttempt, normalizeName, type AttemptResult } from './attemptCode';
+import {
+  ATTEMPT_MODULES,
+  decodeAttempt,
+  encodeAttempt,
+  normalizeName,
+  type AttemptResult,
+} from './attemptCode';
 
 const R: AttemptResult = {
   moduleId: 'electronics',
@@ -15,6 +21,24 @@ describe('attempt codes', () => {
     expect(code).toMatch(/^[0-9A-Z]{6}-[0-9A-Z]{6}-[0-9A-Z]{6}$/);
     const d = decodeAttempt(code, 'Somchai 6510001');
     expect(d).toEqual({ ...R, valid: true });
+  });
+
+  it.each(ATTEMPT_MODULES)('names the module it was issued for: %s', (moduleId) => {
+    const d = decodeAttempt(encodeAttempt({ ...R, moduleId }, 'Somchai', 77), 'Somchai');
+    expect(d).toEqual({ ...R, moduleId, valid: true });
+  });
+
+  it('keeps module codes stable, so codes already issued still read correctly', () => {
+    expect(ATTEMPT_MODULES).toEqual([
+      'convolution',
+      'fourier',
+      'ac',
+      'circuits',
+      'sensors',
+      'simulator-wheatstone',
+      'electronics',
+      'actuators-relay',
+    ]);
   });
 
   it('ignores case, spacing and dashes, and reads O/I/L as 0/1', () => {

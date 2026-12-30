@@ -7,6 +7,7 @@ import { decodeAttempt } from '@/lib/state/attemptCode';
 /** Quiz module IDs → the landing-page module they belong to. */
 const MODULE_KEY: Readonly<Record<string, string>> = {
   'simulator-wheatstone': 'simulator',
+  'actuators-relay': 'actuators',
 };
 
 /**
