@@ -35,6 +35,21 @@ test.describe('attempt codes', () => {
     await expect(page.getByText('✗ Does not match')).toBeVisible();
   });
 
+  test('a relay check verifies as Actuators, not another module', async ({ page }) => {
+    await page.goto('/actuators/relay?view=quiz');
+    const count = Number(
+      (await page.getByText(/^Question 1 of \d+$/).textContent())?.match(/of (\d+)/)?.[1]
+    );
+    for (let n = 1; n <= count; n++) {
+      await expect(page.getByText(`Question ${n} of ${count}`)).toBeVisible();
+      await page.getByRole('radiogroup').getByRole('radio').first().click();
+    }
+    const code = await page.getByTestId('attempt-code').textContent();
+    await page.goto(`/verify?code=${code}`);
+    await expect(page.getByText(/Genuine/)).toBeVisible();
+    await expect(page.getByRole('definition').first()).toHaveText('Actuators');
+  });
+
   test('retaking clears the old attempt', async ({ page }) => {
     await page.goto('/ac/generator?view=quiz');
     for (let n = 1; n <= 9; n++) {
